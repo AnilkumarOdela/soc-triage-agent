@@ -1,0 +1,35 @@
+# ── Data / secrets ────────────────────────────────────────────────────────────
+.env
+data/raw/*
+!data/raw/.gitkeep
+
+# ── Python artefacts ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Database / vector store files ────────────────────────────────────────────
+chroma_db/
+*.db
+*.sqlite3
+
+# ── Testing / tooling ─────────────────────────────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
