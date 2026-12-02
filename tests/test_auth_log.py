@@ -194,3 +194,59 @@ def test_parse_auth_lines_skips_unknowns() -> None:
     events = parse_auth_lines(lines, default_year=2026)
     assert len(events) == 1
     assert events[0].user == "bob"
+
+
+def test_parse_auth_lines_year_rollover_across_dec_jan() -> None:
+    """Classic syslog month wrap (e.g. Dec -> Jan) increments the year automatically."""
+    lines = [
+        "Dec 31 23:58:00 LabSZ sshd[10]: Failed password for root from 198.51.100.1 port 40001 ssh2",
+        "Dec 31 23:59:55 LabSZ CRON[11]: unrelated non-sshd line at year boundary",
+        "Jan  1 00:01:10 LabSZ sshd[12]: Failed password for root from 198.51.100.1 port 40002 ssh2",
+        "Jan  2 01:00:00 LabSZ sshd[13]: Accepted password for alice from 10.0.0.5 port 50001 ssh2",
+        "Dec 15 12:00:00 LabSZ sshd[14]: Invalid user test from 198.51.100.2 port 60001",
+        "Jan  3 02:00:00 LabSZ sshd[15]: Failed password for admin from 198.51.100.2 port 60002 ssh2",
+    ]
+    events = parse_auth_lines(lines, default_year=2017)
+    assert len(events) == 5
+    assert events[0].timestamp.year == 2017
+    assert events[1].timestamp.year == 2018
+    assert events[2].timestamp.year == 2018
+    assert events[3].timestamp.year == 2018
+    assert events[4].timestamp.year == 2019
+
+
+def test_parse_auth_lines_year_rollover_can_be_disabled() -> None:
+    """Setting rollover_year=False keeps default_year fixed even when month decreases."""
+    lines = [
+        "Dec 31 23:59:00 LabSZ sshd[10]: Failed password for root from 198.51.100.1 port 40001 ssh2",
+        "Jan  1 00:01:00 LabSZ sshd[12]: Failed password for root from 198.51.100.1 port 40002 ssh2",
+    ]
+    events = parse_auth_lines(lines, default_year=2017, rollover_year=False)
+    assert [e.timestamp.year for e in events] == [2017, 2017]
+
+
+def test_cli_year_rollover(tmp_path: Path) -> None:
+    """CLI --year rolls from 2017 to 2018 across Dec -> Jan and produces ordered Alerts."""
+    from soc_agent.ingestion.cli import run_cli
+    from soc_agent.schemas import Alert
+
+    log_file = tmp_path / "rollover.log"
+    log_file.write_text(
+        "\n".join(
+            [
+                "Dec 31 23:59:10 LabSZ sshd[1]: Failed password for root from 198.51.100.9 port 1001 ssh2",
+                "Jan  1 00:00:20 LabSZ sshd[2]: Failed password for root from 198.51.100.9 port 1002 ssh2",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    out_file = tmp_path / "alerts.jsonl"
+    code = run_cli([str(log_file), "--year", "2017", "--dataset", "loghub", "--out", str(out_file)])
+    assert code == 0
+
+    alerts = [Alert.model_validate_json(line) for line in out_file.read_text().splitlines()]
+    assert len(alerts) == 1
+    assert alerts[0].timestamp.year == 2017
+    assert alerts[0].features["first_seen"].startswith("2017-12-31")
+    assert alerts[0].features["last_seen"].startswith("2018-01-01")

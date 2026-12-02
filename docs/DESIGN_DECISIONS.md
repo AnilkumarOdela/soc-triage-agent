@@ -31,3 +31,25 @@
 - **Decision:** Computed `attempts_per_minute` as `round(failed_count / (window_seconds / 60.0), 4)`.
 - **Alternatives:** Dividing by `(last_seen - first_seen)` elapsed seconds.
 - **Why:** Dividing by the configured window length avoids divide-by-zero or artificial rate spikes (e.g., 120/min) when two mistyped passwords occur within the same second.
+
+## Phase 2: Data Tooling
+
+### 7. `LabelledAlert` schema in `src/soc_agent/schemas.py`
+- **Decision:** Added `AttackClass` (`"ssh_bruteforce" | "port_scan" | "benign" | "other"`) and `LabelledAlert` wrapping `Alert`, `source_dataset`, `verdict`, `attack_class`, `mitre_technique_id`, `label_source`, and `notes`, with a validator enforcing `source_dataset == alert.source_dataset`.
+- **Alternatives:** Keeping gold labels in separate parallel CSV/JSON dicts keyed by `alert_id`.
+- **Why:** Bundling the `Alert` and its gold label in one validated Pydantic record prevents ID-join drift across splits and evaluation scripts.
+
+### 8. Classic syslog year rollover on month wrap (`parse_auth_lines`)
+- **Decision:** Added stateful month tracking (`rollover_year=True` by default) to `parse_auth_lines` across any classic syslog timestamp prefix; whenever the month number decreases between consecutive lines (e.g. `Dec` -> `Jan`), `current_year` increments by 1.
+- **Alternatives:** Inferring year per line from file mtime or requiring pre-split annual log files.
+- **Why:** Real LogHub `SSH.log` spans Dec 10, 2017 to Jan 7, 2018 in a single file; tracking month wrap across all syslog prefixes (including non-auth lines at the boundary) keeps timestamps monotonic and deterministic.
+
+### 9. CICIDS2017 60-second tumbling windows, 12h PM adjustment, and `>= 50%` window label rule
+- **Decision:** Stream CICIDS2017 CSVs in 50,000-row chunks, strip header whitespace, filter to allowed labels (`SSH-Patator`, `PortScan`, `BENIGN` — ignoring `FTP-Patator`), shift WorkingHours hours `1..7` by `+12h` (`adjust_pm=True`), clamp negative `Flow Duration` values to `0.0` (while recording `negative_duration_count`), group by `(src_ip, 60s tumbling window)`, set `Alert.event_type = "netflow_window"`, keep `flow_label_counts` in `Alert.features`, and assign `true_positive` when `attack_flow_ratio >= 0.5` (else `false_positive`).
+- **Alternatives:** 300-second windows (which collapsed CICIDS2017 attacks into only 26 windows total), keeping `1..7` as 01:00–07:00 AM, or labelling a window as attack on any single attack flow (`> 0%`).
+- **Why:** CICIDS2017 CSV timestamps have 1-minute resolution without seconds or AM/PM; 60s windows preserve 90 distinct attack windows (63 `SSH-Patator`, 27 `PortScan`), PM adjustment keeps afternoon flows in chronological afternoon order, neutral `event_type` avoids leaking labels during inference, and the `>= 50%` majority rule prevents a single stray labelled flow from flipping a predominantly benign window while preserving exact `flow_label_counts` for auditability.
+
+### 10. Stratified `dev.jsonl` / `test.jsonl` splits and locked-test guard in `scripts/label_helper.py`
+- **Decision:** `scripts/label_helper.py` flushes and fsyncs each human label immediately after entry, skips already-labelled `alert.id`s on resume, and provides `--build-splits` for a deterministic seeded ~60/40 stratified split by `(source_dataset, verdict, attack_class)` while refusing to overwrite a non-empty `test.jsonl` unless `--force-rebuild-test` is explicitly passed.
+- **Alternatives:** Batching labels in memory until exit, or silently regenerating `test.jsonl` on every run.
+- **Why:** Per-item fsync guarantees zero lost work if the student stops mid-session, and the overwrite guard protects the locked test split from accidental mutation.

@@ -1,0 +1,416 @@
+Jan 10 09:00:00 bastion-01 sshd[10000]: Failed password for fiona from 10.20.1.10 port 41819 ssh2
+Jan 10 09:00:16 bastion-01 sshd[10001]: Failed password for fiona from 10.20.1.10 port 50012 ssh2
+Jan 10 09:00:24 bastion-01 sshd[10002]: Accepted password for fiona from 10.20.1.10 port 48314 ssh2
+Jan 10 09:07:00 bastion-02 sshd[10010]: Failed password for fiona from 10.20.1.11 port 58870 ssh2
+Jan 10 09:07:06 bastion-02 sshd[10011]: Failed password for fiona from 10.20.1.11 port 54825 ssh2
+Jan 10 09:07:11 bastion-02 sshd[10012]: Accepted password for fiona from 10.20.1.11 port 41976 ssh2
+Jan 10 09:14:00 bastion-01 sshd[10020]: Failed password for bob from 10.20.1.12 port 57559 ssh2
+Jan 10 09:14:14 bastion-01 sshd[10021]: Failed password for bob from 10.20.1.12 port 41869 ssh2
+Jan 10 09:14:27 bastion-01 sshd[10022]: Accepted publickey for bob from 10.20.1.12 port 47515 ssh2
+Jan 10 09:21:00 bastion-02 sshd[10030]: Failed password for bob from 10.20.1.13 port 50115 ssh2
+Jan 10 09:21:17 bastion-02 sshd[10031]: Failed password for bob from 10.20.1.13 port 41212 ssh2
+Jan 10 09:21:34 bastion-02 sshd[10032]: Failed password for bob from 10.20.1.13 port 46231 ssh2
+Jan 10 09:21:50 bastion-02 sshd[10033]: Accepted publickey for bob from 10.20.1.13 port 54848 ssh2
+Jan 10 09:28:00 bastion-01 sshd[10040]: Failed password for charlie from 10.20.1.14 port 48055 ssh2
+Jan 10 09:28:17 bastion-01 sshd[10041]: Failed password for charlie from 10.20.1.14 port 52029 ssh2
+Jan 10 09:28:23 bastion-01 sshd[10042]: Accepted publickey for charlie from 10.20.1.14 port 44039 ssh2
+Jan 10 09:35:00 bastion-02 sshd[10050]: Failed password for alice from 10.20.1.15 port 52270 ssh2
+Jan 10 09:35:14 bastion-02 sshd[10051]: Failed password for alice from 10.20.1.15 port 49667 ssh2
+Jan 10 09:35:31 bastion-02 sshd[10052]: Failed password for alice from 10.20.1.15 port 42423 ssh2
+Jan 10 09:35:47 bastion-02 sshd[10053]: Accepted password for alice from 10.20.1.15 port 56054 ssh2
+Jan 10 09:42:00 bastion-01 sshd[10060]: Failed password for dana from 10.20.1.16 port 59089 ssh2
+Jan 10 09:42:09 bastion-01 sshd[10061]: Failed password for dana from 10.20.1.16 port 52850 ssh2
+Jan 10 09:42:23 bastion-01 sshd[10062]: Accepted password for dana from 10.20.1.16 port 47300 ssh2
+Jan 10 09:49:00 bastion-02 sshd[10070]: Failed password for alice from 10.20.1.17 port 48467 ssh2
+Jan 10 09:49:17 bastion-02 sshd[10071]: Failed password for alice from 10.20.1.17 port 50482 ssh2
+Jan 10 09:49:23 bastion-02 sshd[10072]: Failed password for alice from 10.20.1.17 port 48628 ssh2
+Jan 10 09:49:41 bastion-02 sshd[10073]: Failed password for alice from 10.20.1.17 port 44309 ssh2
+Jan 10 09:49:52 bastion-02 sshd[10074]: Accepted publickey for alice from 10.20.1.17 port 50108 ssh2
+Jan 10 09:56:00 bastion-01 sshd[10080]: Failed password for fiona from 10.20.1.18 port 46329 ssh2
+Jan 10 09:56:10 bastion-01 sshd[10081]: Failed password for fiona from 10.20.1.18 port 52641 ssh2
+Jan 10 09:56:18 bastion-01 sshd[10082]: Failed password for fiona from 10.20.1.18 port 49748 ssh2
+Jan 10 09:56:34 bastion-01 sshd[10083]: Accepted password for fiona from 10.20.1.18 port 43339 ssh2
+Jan 10 10:03:00 bastion-02 sshd[10090]: Failed password for evan from 10.20.1.19 port 49021 ssh2
+Jan 10 10:03:07 bastion-02 sshd[10091]: Failed password for evan from 10.20.1.19 port 56147 ssh2
+Jan 10 10:03:18 bastion-02 sshd[10092]: Failed password for evan from 10.20.1.19 port 49845 ssh2
+Jan 10 10:03:33 bastion-02 sshd[10093]: Failed password for evan from 10.20.1.19 port 59250 ssh2
+Jan 10 10:03:41 bastion-02 sshd[10094]: Accepted password for evan from 10.20.1.19 port 51626 ssh2
+Jan 10 10:10:00 bastion-01 sshd[10100]: Failed password for bob from 10.20.1.20 port 51336 ssh2
+Jan 10 10:10:11 bastion-01 sshd[10101]: Failed password for bob from 10.20.1.20 port 49773 ssh2
+Jan 10 10:10:17 bastion-01 sshd[10102]: Accepted publickey for bob from 10.20.1.20 port 47913 ssh2
+Jan 10 10:17:00 bastion-02 sshd[10110]: Failed password for bob from 10.20.1.21 port 57358 ssh2
+Jan 10 10:17:11 bastion-02 sshd[10111]: Failed password for bob from 10.20.1.21 port 56035 ssh2
+Jan 10 10:17:18 bastion-02 sshd[10112]: Failed password for bob from 10.20.1.21 port 49679 ssh2
+Jan 10 10:17:25 bastion-02 sshd[10113]: Failed password for bob from 10.20.1.21 port 49081 ssh2
+Jan 10 10:17:41 bastion-02 sshd[10114]: Accepted publickey for bob from 10.20.1.21 port 59394 ssh2
+Jan 10 10:24:00 db-01 sshd[20000]: Failed password for ansible from 10.30.1.20 port 44577 ssh2
+Jan 10 10:24:05 db-01 sshd[20001]: Failed password for ansible from 10.30.1.20 port 49709 ssh2
+Jan 10 10:24:11 db-01 sshd[20003]: Accepted publickey for ansible from 10.30.1.20 port 40930 ssh2
+Jan 10 10:24:28 db-01 sshd[20004]: Accepted publickey for ansible from 10.30.1.20 port 37266 ssh2
+Jan 10 10:24:54 db-01 sshd[20005]: Accepted publickey for ansible from 10.30.1.20 port 43085 ssh2
+Jan 10 10:31:00 db-02 sshd[20010]: Failed password for backup from 10.30.1.21 port 49108 ssh2
+Jan 10 10:31:02 db-02 sshd[20011]: Failed password for backup from 10.30.1.21 port 37504 ssh2
+Jan 10 10:31:05 db-02 sshd[20013]: Accepted publickey for backup from 10.30.1.21 port 41916 ssh2
+Jan 10 10:31:34 db-02 sshd[20014]: Accepted publickey for backup from 10.30.1.21 port 36040 ssh2
+Jan 10 10:31:56 db-02 sshd[20015]: Accepted publickey for backup from 10.30.1.21 port 41252 ssh2
+Jan 10 10:32:25 db-02 sshd[20016]: Accepted publickey for backup from 10.30.1.21 port 42668 ssh2
+Jan 10 10:38:00 db-03 sshd[20020]: Failed password for svc-deploy from 10.30.1.22 port 44064 ssh2
+Jan 10 10:38:02 db-03 sshd[20021]: Failed password for svc-deploy from 10.30.1.22 port 46145 ssh2
+Jan 10 10:38:04 db-03 sshd[20023]: Accepted publickey for svc-deploy from 10.30.1.22 port 49496 ssh2
+Jan 10 10:38:31 db-03 sshd[20024]: Accepted publickey for svc-deploy from 10.30.1.22 port 47302 ssh2
+Jan 10 10:38:49 db-03 sshd[20025]: Accepted publickey for svc-deploy from 10.30.1.22 port 47592 ssh2
+Jan 10 10:39:19 db-03 sshd[20026]: Accepted publickey for svc-deploy from 10.30.1.22 port 40573 ssh2
+Jan 10 10:45:00 db-01 sshd[20030]: Failed password for svc-deploy from 10.30.1.23 port 42123 ssh2
+Jan 10 10:45:03 db-01 sshd[20031]: Failed password for svc-deploy from 10.30.1.23 port 42433 ssh2
+Jan 10 10:45:05 db-01 sshd[20033]: Accepted publickey for svc-deploy from 10.30.1.23 port 49349 ssh2
+Jan 10 10:45:23 db-01 sshd[20034]: Accepted publickey for svc-deploy from 10.30.1.23 port 43201 ssh2
+Jan 10 10:45:38 db-01 sshd[20035]: Accepted publickey for svc-deploy from 10.30.1.23 port 43317 ssh2
+Jan 10 10:45:51 db-01 sshd[20036]: Accepted publickey for svc-deploy from 10.30.1.23 port 49262 ssh2
+Jan 10 10:52:00 db-02 sshd[20040]: Failed password for svc-deploy from 10.30.1.24 port 48789 ssh2
+Jan 10 10:52:06 db-02 sshd[20041]: Failed password for svc-deploy from 10.30.1.24 port 44977 ssh2
+Jan 10 10:52:09 db-02 sshd[20043]: Accepted publickey for svc-deploy from 10.30.1.24 port 41126 ssh2
+Jan 10 10:52:24 db-02 sshd[20044]: Accepted publickey for svc-deploy from 10.30.1.24 port 43837 ssh2
+Jan 10 10:59:00 db-03 sshd[20050]: Failed password for backup from 10.30.1.25 port 44813 ssh2
+Jan 10 10:59:04 db-03 sshd[20051]: Failed password for backup from 10.30.1.25 port 43005 ssh2
+Jan 10 10:59:06 db-03 sshd[20053]: Accepted publickey for backup from 10.30.1.25 port 40947 ssh2
+Jan 10 10:59:25 db-03 sshd[20054]: Accepted publickey for backup from 10.30.1.25 port 38923 ssh2
+Jan 10 11:06:00 db-01 sshd[20060]: Failed password for backup from 10.30.1.26 port 49385 ssh2
+Jan 10 11:06:06 db-01 sshd[20061]: Failed password for backup from 10.30.1.26 port 36290 ssh2
+Jan 10 11:06:08 db-01 sshd[20063]: Accepted publickey for backup from 10.30.1.26 port 42962 ssh2
+Jan 10 11:06:20 db-01 sshd[20064]: Accepted publickey for backup from 10.30.1.26 port 47461 ssh2
+Jan 10 11:06:47 db-01 sshd[20065]: Accepted publickey for backup from 10.30.1.26 port 47547 ssh2
+Jan 10 11:07:01 db-01 sshd[20066]: Accepted publickey for backup from 10.30.1.26 port 37103 ssh2
+Jan 10 11:13:00 db-02 sshd[20070]: Failed password for ansible from 10.30.1.27 port 37705 ssh2
+Jan 10 11:13:04 db-02 sshd[20071]: Failed password for ansible from 10.30.1.27 port 43645 ssh2
+Jan 10 11:13:10 db-02 sshd[20073]: Accepted publickey for ansible from 10.30.1.27 port 38470 ssh2
+Jan 10 11:13:37 db-02 sshd[20074]: Accepted publickey for ansible from 10.30.1.27 port 47374 ssh2
+Jan 10 11:13:53 db-02 sshd[20075]: Accepted publickey for ansible from 10.30.1.27 port 46680 ssh2
+Jan 10 11:20:00 db-03 sshd[20080]: Failed password for svc-deploy from 10.30.1.28 port 46004 ssh2
+Jan 10 11:20:04 db-03 sshd[20081]: Failed password for svc-deploy from 10.30.1.28 port 42177 ssh2
+Jan 10 11:20:10 db-03 sshd[20083]: Accepted publickey for svc-deploy from 10.30.1.28 port 36982 ssh2
+Jan 10 11:20:27 db-03 sshd[20084]: Accepted publickey for svc-deploy from 10.30.1.28 port 38681 ssh2
+Jan 10 11:20:39 db-03 sshd[20085]: Accepted publickey for svc-deploy from 10.30.1.28 port 40539 ssh2
+Jan 10 11:27:00 db-01 sshd[20090]: Failed password for ansible from 10.30.1.29 port 44075 ssh2
+Jan 10 11:27:03 db-01 sshd[20091]: Failed password for ansible from 10.30.1.29 port 44641 ssh2
+Jan 10 11:27:06 db-01 sshd[20093]: Accepted publickey for ansible from 10.30.1.29 port 36163 ssh2
+Jan 10 11:27:36 db-01 sshd[20094]: Accepted publickey for ansible from 10.30.1.29 port 35964 ssh2
+Jan 10 11:34:00 bastion-01 sshd[30000]: Failed password for root from 198.51.100.10 port 51654 ssh2
+Jan 10 11:34:01 bastion-01 sshd[30001]: Failed password for invalid user oracle from 198.51.100.10 port 48250 ssh2
+Jan 10 11:34:05 bastion-01 sshd[30002]: Invalid user oracle from 198.51.100.10 port 38671
+Jan 10 11:34:09 bastion-01 sshd[30003]: Failed password for invalid user oracle from 198.51.100.10 port 60996 ssh2
+Jan 10 11:34:13 bastion-01 sshd[30004]: Invalid user oracle from 198.51.100.10 port 36181
+Jan 10 11:34:14 bastion-01 sshd[30005]: Failed password for invalid user guest from 198.51.100.10 port 53219 ssh2
+Jan 10 11:34:18 bastion-01 sshd[30006]: Invalid user guest from 198.51.100.10 port 60606
+Jan 10 11:34:19 bastion-01 sshd[30007]: Failed password for admin from 198.51.100.10 port 33972 ssh2
+Jan 10 11:34:23 bastion-01 sshd[30008]: Invalid user postgres from 198.51.100.10 port 37161
+Jan 10 11:41:00 bastion-02 sshd[30050]: Invalid user oracle from 198.51.100.11 port 59400
+Jan 10 11:41:02 bastion-02 sshd[30051]: Failed password for invalid user guest from 198.51.100.11 port 42025 ssh2
+Jan 10 11:41:05 bastion-02 sshd[30052]: Invalid user user from 198.51.100.11 port 46371
+Jan 10 11:41:06 bastion-02 sshd[30053]: Failed password for invalid user user from 198.51.100.11 port 36416 ssh2
+Jan 10 11:41:07 bastion-02 sshd[30054]: Failed password for root from 198.51.100.11 port 36112 ssh2
+Jan 10 11:41:09 bastion-02 sshd[30055]: Failed password for invalid user test from 198.51.100.11 port 56634 ssh2
+Jan 10 11:41:13 bastion-02 sshd[30056]: Invalid user user from 198.51.100.11 port 44008
+Jan 10 11:41:17 bastion-02 sshd[30057]: Failed password for root from 198.51.100.11 port 40789 ssh2
+Jan 10 11:41:21 bastion-02 sshd[30058]: Failed password for root from 198.51.100.11 port 55586 ssh2
+Jan 10 11:41:24 bastion-02 sshd[30059]: Failed password for invalid user user from 198.51.100.11 port 48694 ssh2
+Jan 10 11:41:28 bastion-02 sshd[30060]: Invalid user user from 198.51.100.11 port 40144
+Jan 10 11:48:00 bastion-01 sshd[30100]: Invalid user oracle from 198.51.100.12 port 33832
+Jan 10 11:48:01 bastion-01 sshd[30101]: Failed password for invalid user postgres from 198.51.100.12 port 33746 ssh2
+Jan 10 11:48:02 bastion-01 sshd[30102]: Invalid user user from 198.51.100.12 port 62954
+Jan 10 11:48:04 bastion-01 sshd[30103]: Failed password for root from 198.51.100.12 port 63281 ssh2
+Jan 10 11:48:05 bastion-01 sshd[30104]: Invalid user test from 198.51.100.12 port 34490
+Jan 10 11:48:06 bastion-01 sshd[30105]: Failed password for invalid user oracle from 198.51.100.12 port 56461 ssh2
+Jan 10 11:48:07 bastion-01 sshd[30106]: Invalid user oracle from 198.51.100.12 port 32604
+Jan 10 11:48:08 bastion-01 sshd[30107]: Failed password for invalid user guest from 198.51.100.12 port 64261 ssh2
+Jan 10 11:48:11 bastion-01 sshd[30108]: Invalid user ubuntu from 198.51.100.12 port 43386
+Jan 10 11:48:14 bastion-01 sshd[30109]: Failed password for invalid user oracle from 198.51.100.12 port 47407 ssh2
+Jan 10 11:48:18 bastion-01 sshd[30110]: Invalid user test from 198.51.100.12 port 49660
+Jan 10 11:48:22 bastion-01 sshd[30111]: Failed password for invalid user postgres from 198.51.100.12 port 34754 ssh2
+Jan 10 11:48:22 bastion-01 sshd[30111]: error: maximum authentication attempts exceeded for postgres from 198.51.100.12 port 34754 ssh2 [preauth]
+Jan 10 11:48:22 bastion-01 sshd[30111]: Connection closed by authenticating user postgres 198.51.100.12 port 34754 [preauth]
+Jan 10 11:55:00 bastion-02 sshd[30150]: Failed password for admin from 198.51.100.13 port 34801 ssh2
+Jan 10 11:55:02 bastion-02 sshd[30151]: Failed password for invalid user ubuntu from 198.51.100.13 port 38680 ssh2
+Jan 10 11:55:05 bastion-02 sshd[30152]: Failed password for admin from 198.51.100.13 port 46009 ssh2
+Jan 10 11:55:08 bastion-02 sshd[30153]: Failed password for invalid user ubuntu from 198.51.100.13 port 40338 ssh2
+Jan 10 11:55:12 bastion-02 sshd[30154]: Invalid user ubuntu from 198.51.100.13 port 64664
+Jan 10 11:55:13 bastion-02 sshd[30155]: Failed password for invalid user ubuntu from 198.51.100.13 port 36788 ssh2
+Jan 10 11:55:15 bastion-02 sshd[30156]: Invalid user ubuntu from 198.51.100.13 port 37564
+Jan 10 11:55:16 bastion-02 sshd[30157]: Failed password for invalid user test from 198.51.100.13 port 47848 ssh2
+Jan 10 11:55:19 bastion-02 sshd[30158]: Invalid user oracle from 198.51.100.13 port 52471
+Jan 10 11:55:21 bastion-02 sshd[30159]: Failed password for invalid user ubuntu from 198.51.100.13 port 63122 ssh2
+Jan 10 11:55:25 bastion-02 sshd[30160]: Invalid user ubuntu from 198.51.100.13 port 33329
+Jan 10 11:55:26 bastion-02 sshd[30161]: Failed password for invalid user guest from 198.51.100.13 port 48132 ssh2
+Jan 10 11:55:27 bastion-02 sshd[30162]: Failed password for root from 198.51.100.13 port 51859 ssh2
+Jan 10 11:55:29 bastion-02 sshd[30163]: Failed password for invalid user ubuntu from 198.51.100.13 port 40589 ssh2
+Jan 10 11:55:33 bastion-02 sshd[30164]: Invalid user guest from 198.51.100.13 port 30633
+Jan 10 11:55:33 bastion-02 sshd[30164]: error: maximum authentication attempts exceeded for guest from 198.51.100.13 port 30633 ssh2 [preauth]
+Jan 10 11:55:33 bastion-02 sshd[30164]: Connection closed by authenticating user guest 198.51.100.13 port 30633 [preauth]
+Jan 10 12:02:00 bastion-01 sshd[30200]: Invalid user test from 198.51.100.14 port 32361
+Jan 10 12:02:03 bastion-01 sshd[30201]: Failed password for invalid user test from 198.51.100.14 port 58166 ssh2
+Jan 10 12:02:05 bastion-01 sshd[30202]: Failed password for root from 198.51.100.14 port 50202 ssh2
+Jan 10 12:02:08 bastion-01 sshd[30203]: Failed password for root from 198.51.100.14 port 53449 ssh2
+Jan 10 12:02:10 bastion-01 sshd[30204]: Invalid user oracle from 198.51.100.14 port 36736
+Jan 10 12:02:13 bastion-01 sshd[30205]: Failed password for invalid user guest from 198.51.100.14 port 40128 ssh2
+Jan 10 12:02:15 bastion-01 sshd[30206]: Invalid user test from 198.51.100.14 port 41603
+Jan 10 12:02:19 bastion-01 sshd[30207]: Failed password for root from 198.51.100.14 port 41754 ssh2
+Jan 10 12:02:22 bastion-01 sshd[30208]: Invalid user guest from 198.51.100.14 port 46263
+Jan 10 12:09:00 bastion-02 sshd[30250]: Failed password for admin from 198.51.100.15 port 55070 ssh2
+Jan 10 12:09:01 bastion-02 sshd[30251]: Failed password for invalid user user from 198.51.100.15 port 44577 ssh2
+Jan 10 12:09:03 bastion-02 sshd[30252]: Invalid user user from 198.51.100.15 port 52915
+Jan 10 12:09:06 bastion-02 sshd[30253]: Failed password for invalid user oracle from 198.51.100.15 port 44609 ssh2
+Jan 10 12:09:07 bastion-02 sshd[30254]: Invalid user oracle from 198.51.100.15 port 56113
+Jan 10 12:09:10 bastion-02 sshd[30255]: Failed password for invalid user ubuntu from 198.51.100.15 port 34549 ssh2
+Jan 10 12:09:13 bastion-02 sshd[30256]: Invalid user postgres from 198.51.100.15 port 63384
+Jan 10 12:09:17 bastion-02 sshd[30257]: Failed password for invalid user postgres from 198.51.100.15 port 31808 ssh2
+Jan 10 12:09:18 bastion-02 sshd[30258]: Invalid user ubuntu from 198.51.100.15 port 41702
+Jan 10 12:09:21 bastion-02 sshd[30259]: Failed password for root from 198.51.100.15 port 37104 ssh2
+Jan 10 12:16:00 bastion-01 sshd[30300]: Invalid user postgres from 198.51.100.16 port 58599
+Jan 10 12:16:01 bastion-01 sshd[30301]: Failed password for invalid user guest from 198.51.100.16 port 42457 ssh2
+Jan 10 12:16:04 bastion-01 sshd[30302]: Failed password for root from 198.51.100.16 port 58577 ssh2
+Jan 10 12:16:05 bastion-01 sshd[30303]: Failed password for invalid user oracle from 198.51.100.16 port 53869 ssh2
+Jan 10 12:16:09 bastion-01 sshd[30304]: Failed password for admin from 198.51.100.16 port 51639 ssh2
+Jan 10 12:16:12 bastion-01 sshd[30305]: Failed password for admin from 198.51.100.16 port 49681 ssh2
+Jan 10 12:16:15 bastion-01 sshd[30306]: Invalid user guest from 198.51.100.16 port 51376
+Jan 10 12:16:19 bastion-01 sshd[30307]: Failed password for invalid user ubuntu from 198.51.100.16 port 38341 ssh2
+Jan 10 12:16:21 bastion-01 sshd[30308]: Invalid user guest from 198.51.100.16 port 54847
+Jan 10 12:16:23 bastion-01 sshd[30309]: Failed password for invalid user ubuntu from 198.51.100.16 port 56612 ssh2
+Jan 10 12:16:24 bastion-01 sshd[30310]: Invalid user ubuntu from 198.51.100.16 port 48803
+Jan 10 12:16:26 bastion-01 sshd[30311]: Failed password for invalid user guest from 198.51.100.16 port 51118 ssh2
+Jan 10 12:16:30 bastion-01 sshd[30312]: Invalid user user from 198.51.100.16 port 58977
+Jan 10 12:16:30 bastion-01 sshd[30312]: error: maximum authentication attempts exceeded for user from 198.51.100.16 port 58977 ssh2 [preauth]
+Jan 10 12:16:30 bastion-01 sshd[30312]: Connection closed by authenticating user user 198.51.100.16 port 58977 [preauth]
+Jan 10 12:23:00 bastion-02 sshd[30350]: Invalid user user from 198.51.100.17 port 41120
+Jan 10 12:23:01 bastion-02 sshd[30351]: Failed password for invalid user ubuntu from 198.51.100.17 port 63780 ssh2
+Jan 10 12:23:04 bastion-02 sshd[30352]: Failed password for admin from 198.51.100.17 port 45392 ssh2
+Jan 10 12:23:07 bastion-02 sshd[30353]: Failed password for invalid user oracle from 198.51.100.17 port 43050 ssh2
+Jan 10 12:23:09 bastion-02 sshd[30354]: Failed password for root from 198.51.100.17 port 33028 ssh2
+Jan 10 12:23:11 bastion-02 sshd[30355]: Failed password for invalid user user from 198.51.100.17 port 34772 ssh2
+Jan 10 12:23:15 bastion-02 sshd[30356]: Invalid user guest from 198.51.100.17 port 42742
+Jan 10 12:23:19 bastion-02 sshd[30357]: Failed password for invalid user user from 198.51.100.17 port 56191 ssh2
+Jan 10 12:23:21 bastion-02 sshd[30358]: Invalid user test from 198.51.100.17 port 30363
+Jan 10 12:23:22 bastion-02 sshd[30359]: Failed password for invalid user guest from 198.51.100.17 port 44341 ssh2
+Jan 10 12:23:24 bastion-02 sshd[30360]: Invalid user user from 198.51.100.17 port 33291
+Jan 10 12:23:26 bastion-02 sshd[30361]: Failed password for admin from 198.51.100.17 port 59914 ssh2
+Jan 10 12:23:28 bastion-02 sshd[30362]: Invalid user user from 198.51.100.17 port 64808
+Jan 10 12:23:31 bastion-02 sshd[30363]: Failed password for invalid user user from 198.51.100.17 port 63081 ssh2
+Jan 10 12:23:35 bastion-02 sshd[30364]: Invalid user user from 198.51.100.17 port 40430
+Jan 10 12:23:39 bastion-02 sshd[30365]: Failed password for invalid user user from 198.51.100.17 port 46986 ssh2
+Jan 10 12:23:39 bastion-02 sshd[30365]: error: maximum authentication attempts exceeded for user from 198.51.100.17 port 46986 ssh2 [preauth]
+Jan 10 12:23:39 bastion-02 sshd[30365]: Connection closed by authenticating user user 198.51.100.17 port 46986 [preauth]
+Jan 10 12:30:00 bastion-01 sshd[30400]: Invalid user ubuntu from 198.51.100.18 port 64163
+Jan 10 12:30:04 bastion-01 sshd[30401]: Failed password for invalid user oracle from 198.51.100.18 port 47996 ssh2
+Jan 10 12:30:08 bastion-01 sshd[30402]: Failed password for admin from 198.51.100.18 port 48725 ssh2
+Jan 10 12:30:10 bastion-01 sshd[30403]: Failed password for invalid user ubuntu from 198.51.100.18 port 52010 ssh2
+Jan 10 12:30:13 bastion-01 sshd[30404]: Failed password for admin from 198.51.100.18 port 39068 ssh2
+Jan 10 12:30:15 bastion-01 sshd[30405]: Failed password for invalid user oracle from 198.51.100.18 port 55102 ssh2
+Jan 10 12:30:17 bastion-01 sshd[30406]: Invalid user oracle from 198.51.100.18 port 34209
+Jan 10 12:30:21 bastion-01 sshd[30407]: Failed password for invalid user guest from 198.51.100.18 port 51684 ssh2
+Jan 10 12:30:25 bastion-01 sshd[30408]: Invalid user guest from 198.51.100.18 port 34080
+Jan 10 12:30:27 bastion-01 sshd[30409]: Failed password for invalid user guest from 198.51.100.18 port 55524 ssh2
+Jan 10 12:30:28 bastion-01 sshd[30410]: Invalid user guest from 198.51.100.18 port 61259
+Jan 10 12:30:29 bastion-01 sshd[30411]: Failed password for invalid user postgres from 198.51.100.18 port 49569 ssh2
+Jan 10 12:30:33 bastion-01 sshd[30412]: Invalid user guest from 198.51.100.18 port 44453
+Jan 10 12:30:37 bastion-01 sshd[30413]: Failed password for invalid user oracle from 198.51.100.18 port 47887 ssh2
+Jan 10 12:30:41 bastion-01 sshd[30414]: Invalid user user from 198.51.100.18 port 31902
+Jan 10 12:30:45 bastion-01 sshd[30415]: Failed password for invalid user postgres from 198.51.100.18 port 56497 ssh2
+Jan 10 12:30:47 bastion-01 sshd[30416]: Invalid user user from 198.51.100.18 port 38364
+Jan 10 12:30:48 bastion-01 sshd[30417]: Failed password for invalid user guest from 198.51.100.18 port 31776 ssh2
+Jan 10 12:30:49 bastion-01 sshd[30418]: Invalid user guest from 198.51.100.18 port 38893
+Jan 10 12:30:53 bastion-01 sshd[30419]: Failed password for invalid user test from 198.51.100.18 port 33295 ssh2
+Jan 10 12:30:56 bastion-01 sshd[30420]: Invalid user guest from 198.51.100.18 port 51453
+Jan 10 12:30:56 bastion-01 sshd[30420]: error: maximum authentication attempts exceeded for guest from 198.51.100.18 port 51453 ssh2 [preauth]
+Jan 10 12:30:56 bastion-01 sshd[30420]: Connection closed by authenticating user guest 198.51.100.18 port 51453 [preauth]
+Jan 10 12:37:00 bastion-02 sshd[30450]: Invalid user postgres from 198.51.100.19 port 52118
+Jan 10 12:37:04 bastion-02 sshd[30451]: Failed password for invalid user ubuntu from 198.51.100.19 port 57627 ssh2
+Jan 10 12:37:07 bastion-02 sshd[30452]: Failed password for admin from 198.51.100.19 port 60822 ssh2
+Jan 10 12:37:08 bastion-02 sshd[30453]: Failed password for root from 198.51.100.19 port 52935 ssh2
+Jan 10 12:37:10 bastion-02 sshd[30454]: Failed password for admin from 198.51.100.19 port 32638 ssh2
+Jan 10 12:37:11 bastion-02 sshd[30455]: Failed password for invalid user oracle from 198.51.100.19 port 43065 ssh2
+Jan 10 12:37:12 bastion-02 sshd[30456]: Invalid user test from 198.51.100.19 port 45633
+Jan 10 12:37:14 bastion-02 sshd[30457]: Failed password for invalid user user from 198.51.100.19 port 37496 ssh2
+Jan 10 12:37:16 bastion-02 sshd[30458]: Invalid user user from 198.51.100.19 port 46793
+Jan 10 12:37:19 bastion-02 sshd[30459]: Failed password for invalid user test from 198.51.100.19 port 37506 ssh2
+Jan 10 12:37:21 bastion-02 sshd[30460]: Invalid user ubuntu from 198.51.100.19 port 37084
+Jan 10 12:37:22 bastion-02 sshd[30461]: Failed password for invalid user ubuntu from 198.51.100.19 port 54596 ssh2
+Jan 10 12:37:26 bastion-02 sshd[30462]: Invalid user oracle from 198.51.100.19 port 34980
+Jan 10 12:37:28 bastion-02 sshd[30463]: Failed password for admin from 198.51.100.19 port 49764 ssh2
+Jan 10 12:37:29 bastion-02 sshd[30464]: Failed password for root from 198.51.100.19 port 52754 ssh2
+Jan 10 12:37:29 bastion-02 sshd[30464]: error: maximum authentication attempts exceeded for root from 198.51.100.19 port 52754 ssh2 [preauth]
+Jan 10 12:37:29 bastion-02 sshd[30464]: Connection closed by authenticating user root 198.51.100.19 port 52754 [preauth]
+Jan 10 12:44:00 bastion-01 sshd[30500]: Invalid user postgres from 198.51.100.20 port 34519
+Jan 10 12:44:03 bastion-01 sshd[30501]: Failed password for root from 198.51.100.20 port 57528 ssh2
+Jan 10 12:44:07 bastion-01 sshd[30502]: Failed password for admin from 198.51.100.20 port 58411 ssh2
+Jan 10 12:44:10 bastion-01 sshd[30503]: Failed password for invalid user user from 198.51.100.20 port 40026 ssh2
+Jan 10 12:44:14 bastion-01 sshd[30504]: Invalid user test from 198.51.100.20 port 64193
+Jan 10 12:44:17 bastion-01 sshd[30505]: Failed password for invalid user user from 198.51.100.20 port 60465 ssh2
+Jan 10 12:44:21 bastion-01 sshd[30506]: Invalid user ubuntu from 198.51.100.20 port 51122
+Jan 10 12:44:23 bastion-01 sshd[30507]: Failed password for admin from 198.51.100.20 port 48279 ssh2
+Jan 10 12:44:27 bastion-01 sshd[30508]: Invalid user oracle from 198.51.100.20 port 60455
+Jan 10 12:44:31 bastion-01 sshd[30509]: Failed password for invalid user postgres from 198.51.100.20 port 31880 ssh2
+Jan 10 12:44:35 bastion-01 sshd[30510]: Invalid user postgres from 198.51.100.20 port 41917
+Jan 10 12:44:39 bastion-01 sshd[30511]: Failed password for invalid user oracle from 198.51.100.20 port 53253 ssh2
+Jan 10 12:44:42 bastion-01 sshd[30512]: Invalid user postgres from 198.51.100.20 port 48327
+Jan 10 12:44:45 bastion-01 sshd[30513]: Failed password for root from 198.51.100.20 port 63857 ssh2
+Jan 10 12:44:47 bastion-01 sshd[30514]: Failed password for admin from 198.51.100.20 port 45817 ssh2
+Jan 10 12:44:51 bastion-01 sshd[30515]: Failed password for invalid user user from 198.51.100.20 port 45749 ssh2
+Jan 10 12:44:55 bastion-01 sshd[30516]: Invalid user user from 198.51.100.20 port 59371
+Jan 10 12:44:56 bastion-01 sshd[30517]: Failed password for admin from 198.51.100.20 port 49283 ssh2
+Jan 10 12:44:56 bastion-01 sshd[30517]: error: maximum authentication attempts exceeded for admin from 198.51.100.20 port 49283 ssh2 [preauth]
+Jan 10 12:44:56 bastion-01 sshd[30517]: Connection closed by authenticating user admin 198.51.100.20 port 49283 [preauth]
+Jan 10 12:51:00 bastion-02 sshd[30550]: Invalid user oracle from 198.51.100.21 port 50067
+Jan 10 12:51:03 bastion-02 sshd[30551]: Failed password for invalid user user from 198.51.100.21 port 64794 ssh2
+Jan 10 12:51:06 bastion-02 sshd[30552]: Invalid user guest from 198.51.100.21 port 51678
+Jan 10 12:51:09 bastion-02 sshd[30553]: Failed password for invalid user user from 198.51.100.21 port 47754 ssh2
+Jan 10 12:51:12 bastion-02 sshd[30554]: Invalid user ubuntu from 198.51.100.21 port 45108
+Jan 10 12:51:13 bastion-02 sshd[30555]: Failed password for invalid user oracle from 198.51.100.21 port 50679 ssh2
+Jan 10 12:51:14 bastion-02 sshd[30556]: Invalid user test from 198.51.100.21 port 42552
+Jan 10 12:51:16 bastion-02 sshd[30557]: Failed password for invalid user user from 198.51.100.21 port 48120 ssh2
+Jan 10 12:51:19 bastion-02 sshd[30558]: Failed password for admin from 198.51.100.21 port 42721 ssh2
+Jan 10 12:51:22 bastion-02 sshd[30559]: Failed password for invalid user oracle from 198.51.100.21 port 53650 ssh2
+Jan 10 12:51:24 bastion-02 sshd[30560]: Invalid user ubuntu from 198.51.100.21 port 30927
+Jan 10 12:51:26 bastion-02 sshd[30561]: Failed password for invalid user ubuntu from 198.51.100.21 port 32982 ssh2
+Jan 10 12:51:27 bastion-02 sshd[30562]: Invalid user ubuntu from 198.51.100.21 port 38275
+Jan 10 12:51:31 bastion-02 sshd[30563]: Failed password for admin from 198.51.100.21 port 30803 ssh2
+Jan 10 12:51:31 bastion-02 sshd[30563]: error: maximum authentication attempts exceeded for admin from 198.51.100.21 port 30803 ssh2 [preauth]
+Jan 10 12:51:31 bastion-02 sshd[30563]: Connection closed by authenticating user admin 198.51.100.21 port 30803 [preauth]
+Jan 10 12:58:00 bastion-01 sshd[30600]: Invalid user user from 198.51.100.22 port 58866
+Jan 10 12:58:03 bastion-01 sshd[30601]: Failed password for invalid user test from 198.51.100.22 port 33367 ssh2
+Jan 10 12:58:06 bastion-01 sshd[30602]: Invalid user user from 198.51.100.22 port 37476
+Jan 10 12:58:07 bastion-01 sshd[30603]: Failed password for invalid user guest from 198.51.100.22 port 62227 ssh2
+Jan 10 12:58:08 bastion-01 sshd[30604]: Failed password for root from 198.51.100.22 port 39943 ssh2
+Jan 10 12:58:10 bastion-01 sshd[30605]: Failed password for invalid user ubuntu from 198.51.100.22 port 35582 ssh2
+Jan 10 12:58:12 bastion-01 sshd[30606]: Failed password for admin from 198.51.100.22 port 57274 ssh2
+Jan 10 12:58:14 bastion-01 sshd[30607]: Failed password for invalid user guest from 198.51.100.22 port 59524 ssh2
+Jan 10 12:58:18 bastion-01 sshd[30608]: Invalid user ubuntu from 198.51.100.22 port 58103
+Jan 10 12:58:21 bastion-01 sshd[30609]: Failed password for root from 198.51.100.22 port 36503 ssh2
+Jan 10 12:58:23 bastion-01 sshd[30610]: Invalid user oracle from 198.51.100.22 port 47343
+Jan 10 12:58:24 bastion-01 sshd[30611]: Failed password for invalid user test from 198.51.100.22 port 45719 ssh2
+Jan 10 12:58:26 bastion-01 sshd[30612]: Failed password for admin from 198.51.100.22 port 40258 ssh2
+Jan 10 12:58:27 bastion-01 sshd[30613]: Failed password for invalid user guest from 198.51.100.22 port 59524 ssh2
+Jan 10 12:58:31 bastion-01 sshd[30614]: Invalid user ubuntu from 198.51.100.22 port 32139
+Jan 10 12:58:31 bastion-01 sshd[30614]: error: maximum authentication attempts exceeded for ubuntu from 198.51.100.22 port 32139 ssh2 [preauth]
+Jan 10 12:58:31 bastion-01 sshd[30614]: Connection closed by authenticating user ubuntu 198.51.100.22 port 32139 [preauth]
+Jan 10 13:05:00 bastion-02 sshd[30650]: Invalid user ubuntu from 198.51.100.23 port 59755
+Jan 10 13:05:01 bastion-02 sshd[30651]: Failed password for invalid user oracle from 198.51.100.23 port 47337 ssh2
+Jan 10 13:05:03 bastion-02 sshd[30652]: Invalid user guest from 198.51.100.23 port 37521
+Jan 10 13:05:05 bastion-02 sshd[30653]: Failed password for invalid user test from 198.51.100.23 port 47408 ssh2
+Jan 10 13:05:07 bastion-02 sshd[30654]: Failed password for admin from 198.51.100.23 port 33908 ssh2
+Jan 10 13:05:09 bastion-02 sshd[30655]: Failed password for invalid user ubuntu from 198.51.100.23 port 48914 ssh2
+Jan 10 13:05:13 bastion-02 sshd[30656]: Failed password for admin from 198.51.100.23 port 60716 ssh2
+Jan 10 13:05:16 bastion-02 sshd[30657]: Failed password for invalid user guest from 198.51.100.23 port 47841 ssh2
+Jan 10 13:05:20 bastion-02 sshd[30658]: Invalid user user from 198.51.100.23 port 35271
+Jan 10 13:05:21 bastion-02 sshd[30659]: Failed password for invalid user guest from 198.51.100.23 port 51123 ssh2
+Jan 10 13:05:24 bastion-02 sshd[30660]: Failed password for root from 198.51.100.23 port 35985 ssh2
+Jan 10 13:05:26 bastion-02 sshd[30661]: Failed password for root from 198.51.100.23 port 47662 ssh2
+Jan 10 13:05:26 bastion-02 sshd[30661]: error: maximum authentication attempts exceeded for root from 198.51.100.23 port 47662 ssh2 [preauth]
+Jan 10 13:05:26 bastion-02 sshd[30661]: Connection closed by authenticating user root 198.51.100.23 port 47662 [preauth]
+Jan 10 13:12:00 bastion-01 sshd[30700]: Invalid user test from 198.51.100.24 port 60834
+Jan 10 13:12:04 bastion-01 sshd[30701]: Failed password for invalid user ubuntu from 198.51.100.24 port 41894 ssh2
+Jan 10 13:12:08 bastion-01 sshd[30702]: Invalid user user from 198.51.100.24 port 35979
+Jan 10 13:12:12 bastion-01 sshd[30703]: Failed password for invalid user postgres from 198.51.100.24 port 56761 ssh2
+Jan 10 13:12:15 bastion-01 sshd[30704]: Invalid user postgres from 198.51.100.24 port 36855
+Jan 10 13:12:17 bastion-01 sshd[30705]: Failed password for invalid user postgres from 198.51.100.24 port 56977 ssh2
+Jan 10 13:12:21 bastion-01 sshd[30706]: Invalid user ubuntu from 198.51.100.24 port 56244
+Jan 10 13:12:22 bastion-01 sshd[30707]: Failed password for invalid user user from 198.51.100.24 port 35771 ssh2
+Jan 10 13:12:25 bastion-01 sshd[30708]: Invalid user ubuntu from 198.51.100.24 port 51186
+Jan 10 13:12:26 bastion-01 sshd[30709]: Failed password for invalid user guest from 198.51.100.24 port 63724 ssh2
+Jan 10 13:12:27 bastion-01 sshd[30710]: Invalid user user from 198.51.100.24 port 57082
+Jan 10 13:12:28 bastion-01 sshd[30711]: Failed password for invalid user oracle from 198.51.100.24 port 63976 ssh2
+Jan 10 13:12:31 bastion-01 sshd[30712]: Invalid user user from 198.51.100.24 port 58969
+Jan 10 13:12:32 bastion-01 sshd[30713]: Failed password for invalid user oracle from 198.51.100.24 port 47501 ssh2
+Jan 10 13:12:34 bastion-01 sshd[30714]: Invalid user ubuntu from 198.51.100.24 port 58712
+Jan 10 13:12:38 bastion-01 sshd[30715]: Failed password for admin from 198.51.100.24 port 31891 ssh2
+Jan 10 13:12:40 bastion-01 sshd[30716]: Invalid user test from 198.51.100.24 port 50365
+Jan 10 13:12:41 bastion-01 sshd[30717]: Failed password for invalid user guest from 198.51.100.24 port 36108 ssh2
+Jan 10 13:12:43 bastion-01 sshd[30718]: Failed password for admin from 198.51.100.24 port 60241 ssh2
+Jan 10 13:12:44 bastion-01 sshd[30719]: Failed password for invalid user test from 198.51.100.24 port 62661 ssh2
+Jan 10 13:12:44 bastion-01 sshd[30719]: error: maximum authentication attempts exceeded for test from 198.51.100.24 port 62661 ssh2 [preauth]
+Jan 10 13:12:44 bastion-01 sshd[30719]: Connection closed by authenticating user test 198.51.100.24 port 62661 [preauth]
+Jan 10 13:19:00 bastion-02 sshd[30750]: Invalid user ubuntu from 198.51.100.25 port 57229
+Jan 10 13:19:04 bastion-02 sshd[30751]: Failed password for invalid user user from 198.51.100.25 port 45973 ssh2
+Jan 10 13:19:08 bastion-02 sshd[30752]: Invalid user test from 198.51.100.25 port 55138
+Jan 10 13:19:10 bastion-02 sshd[30753]: Failed password for invalid user test from 198.51.100.25 port 34575 ssh2
+Jan 10 13:19:13 bastion-02 sshd[30754]: Invalid user guest from 198.51.100.25 port 52274
+Jan 10 13:19:16 bastion-02 sshd[30755]: Failed password for root from 198.51.100.25 port 48536 ssh2
+Jan 10 13:19:19 bastion-02 sshd[30756]: Invalid user user from 198.51.100.25 port 39738
+Jan 10 13:19:23 bastion-02 sshd[30757]: Failed password for invalid user user from 198.51.100.25 port 52618 ssh2
+Jan 10 13:19:26 bastion-02 sshd[30758]: Invalid user guest from 198.51.100.25 port 59841
+Jan 10 13:19:29 bastion-02 sshd[30759]: Failed password for invalid user oracle from 198.51.100.25 port 45650 ssh2
+Jan 10 13:19:33 bastion-02 sshd[30760]: Invalid user oracle from 198.51.100.25 port 56920
+Jan 10 13:19:34 bastion-02 sshd[30761]: Failed password for invalid user postgres from 198.51.100.25 port 60996 ssh2
+Jan 10 13:19:38 bastion-02 sshd[30762]: Invalid user guest from 198.51.100.25 port 39968
+Jan 10 13:19:42 bastion-02 sshd[30763]: Failed password for root from 198.51.100.25 port 38273 ssh2
+Jan 10 13:19:45 bastion-02 sshd[30764]: Failed password for admin from 198.51.100.25 port 58855 ssh2
+Jan 10 13:19:46 bastion-02 sshd[30765]: Failed password for invalid user user from 198.51.100.25 port 31005 ssh2
+Jan 10 13:19:46 bastion-02 sshd[30765]: error: maximum authentication attempts exceeded for user from 198.51.100.25 port 31005 ssh2 [preauth]
+Jan 10 13:19:46 bastion-02 sshd[30765]: Connection closed by authenticating user user 198.51.100.25 port 31005 [preauth]
+Jan 10 13:26:00 bastion-01 sshd[30800]: Invalid user test from 198.51.100.26 port 34903
+Jan 10 13:26:04 bastion-01 sshd[30801]: Failed password for invalid user ubuntu from 198.51.100.26 port 52187 ssh2
+Jan 10 13:26:08 bastion-01 sshd[30802]: Failed password for admin from 198.51.100.26 port 51532 ssh2
+Jan 10 13:26:12 bastion-01 sshd[30803]: Failed password for invalid user postgres from 198.51.100.26 port 61978 ssh2
+Jan 10 13:26:13 bastion-01 sshd[30804]: Failed password for admin from 198.51.100.26 port 45385 ssh2
+Jan 10 13:26:16 bastion-01 sshd[30805]: Failed password for invalid user oracle from 198.51.100.26 port 35923 ssh2
+Jan 10 13:26:20 bastion-01 sshd[30806]: Failed password for admin from 198.51.100.26 port 36586 ssh2
+Jan 10 13:26:24 bastion-01 sshd[30807]: Failed password for invalid user test from 198.51.100.26 port 49625 ssh2
+Jan 10 13:26:25 bastion-01 sshd[30808]: Failed password for root from 198.51.100.26 port 51258 ssh2
+Jan 10 13:26:26 bastion-01 sshd[30809]: Failed password for invalid user ubuntu from 198.51.100.26 port 53492 ssh2
+Jan 10 13:26:29 bastion-01 sshd[30810]: Invalid user guest from 198.51.100.26 port 39540
+Jan 10 13:26:31 bastion-01 sshd[30811]: Failed password for invalid user guest from 198.51.100.26 port 41800 ssh2
+Jan 10 13:26:33 bastion-01 sshd[30812]: Invalid user test from 198.51.100.26 port 35175
+Jan 10 13:26:37 bastion-01 sshd[30813]: Failed password for invalid user oracle from 198.51.100.26 port 62615 ssh2
+Jan 10 13:26:37 bastion-01 sshd[30813]: error: maximum authentication attempts exceeded for oracle from 198.51.100.26 port 62615 ssh2 [preauth]
+Jan 10 13:26:37 bastion-01 sshd[30813]: Connection closed by authenticating user oracle 198.51.100.26 port 62615 [preauth]
+Jan 10 13:33:00 bastion-02 sshd[30850]: Invalid user user from 198.51.100.27 port 46644
+Jan 10 13:33:04 bastion-02 sshd[30851]: Failed password for invalid user ubuntu from 198.51.100.27 port 30615 ssh2
+Jan 10 13:33:08 bastion-02 sshd[30852]: Invalid user ubuntu from 198.51.100.27 port 40353
+Jan 10 13:33:09 bastion-02 sshd[30853]: Failed password for invalid user user from 198.51.100.27 port 52646 ssh2
+Jan 10 13:33:12 bastion-02 sshd[30854]: Invalid user guest from 198.51.100.27 port 46390
+Jan 10 13:33:16 bastion-02 sshd[30855]: Failed password for invalid user ubuntu from 198.51.100.27 port 43055 ssh2
+Jan 10 13:33:20 bastion-02 sshd[30856]: Invalid user user from 198.51.100.27 port 36989
+Jan 10 13:33:22 bastion-02 sshd[30857]: Failed password for invalid user guest from 198.51.100.27 port 53524 ssh2
+Jan 10 13:33:25 bastion-02 sshd[30858]: Invalid user ubuntu from 198.51.100.27 port 31437
+Jan 10 13:33:29 bastion-02 sshd[30859]: Failed password for invalid user ubuntu from 198.51.100.27 port 30530 ssh2
+Jan 10 13:33:30 bastion-02 sshd[30860]: Invalid user user from 198.51.100.27 port 48756
+Jan 10 13:40:00 bastion-01 sshd[30900]: Invalid user postgres from 198.51.100.28 port 44352
+Jan 10 13:40:02 bastion-01 sshd[30901]: Failed password for invalid user ubuntu from 198.51.100.28 port 38963 ssh2
+Jan 10 13:40:03 bastion-01 sshd[30902]: Failed password for root from 198.51.100.28 port 50246 ssh2
+Jan 10 13:40:07 bastion-01 sshd[30903]: Failed password for root from 198.51.100.28 port 53911 ssh2
+Jan 10 13:40:09 bastion-01 sshd[30904]: Failed password for admin from 198.51.100.28 port 49340 ssh2
+Jan 10 13:40:12 bastion-01 sshd[30905]: Failed password for invalid user guest from 198.51.100.28 port 41510 ssh2
+Jan 10 13:40:14 bastion-01 sshd[30906]: Invalid user test from 198.51.100.28 port 53976
+Jan 10 13:40:17 bastion-01 sshd[30907]: Failed password for invalid user test from 198.51.100.28 port 46840 ssh2
+Jan 10 13:40:21 bastion-01 sshd[30908]: Invalid user ubuntu from 198.51.100.28 port 52198
+Jan 10 13:40:22 bastion-01 sshd[30909]: Failed password for invalid user user from 198.51.100.28 port 34934 ssh2
+Jan 10 13:40:24 bastion-01 sshd[30910]: Invalid user oracle from 198.51.100.28 port 56044
+Jan 10 13:40:27 bastion-01 sshd[30911]: Failed password for admin from 198.51.100.28 port 55858 ssh2
+Jan 10 13:40:28 bastion-01 sshd[30912]: Invalid user ubuntu from 198.51.100.28 port 38099
+Jan 10 13:40:32 bastion-01 sshd[30913]: Failed password for invalid user postgres from 198.51.100.28 port 47181 ssh2
+Jan 10 13:40:36 bastion-01 sshd[30914]: Invalid user postgres from 198.51.100.28 port 37100
+Jan 10 13:40:38 bastion-01 sshd[30915]: Failed password for invalid user user from 198.51.100.28 port 31640 ssh2
+Jan 10 13:40:41 bastion-01 sshd[30916]: Invalid user oracle from 198.51.100.28 port 34142
+Jan 10 13:40:41 bastion-01 sshd[30916]: error: maximum authentication attempts exceeded for oracle from 198.51.100.28 port 34142 ssh2 [preauth]
+Jan 10 13:40:41 bastion-01 sshd[30916]: Connection closed by authenticating user oracle 198.51.100.28 port 34142 [preauth]
+Jan 10 13:47:00 bastion-02 sshd[30950]: Invalid user ubuntu from 198.51.100.29 port 56758
+Jan 10 13:47:01 bastion-02 sshd[30951]: Failed password for invalid user test from 198.51.100.29 port 32971 ssh2
+Jan 10 13:47:02 bastion-02 sshd[30952]: Invalid user ubuntu from 198.51.100.29 port 62284
+Jan 10 13:47:03 bastion-02 sshd[30953]: Failed password for admin from 198.51.100.29 port 45387 ssh2
+Jan 10 13:47:05 bastion-02 sshd[30954]: Invalid user guest from 198.51.100.29 port 59729
+Jan 10 13:47:08 bastion-02 sshd[30955]: Failed password for invalid user guest from 198.51.100.29 port 40126 ssh2
+Jan 10 13:47:12 bastion-02 sshd[30956]: Failed password for admin from 198.51.100.29 port 62069 ssh2
+Jan 10 13:47:16 bastion-02 sshd[30957]: Failed password for invalid user ubuntu from 198.51.100.29 port 32144 ssh2
+Jan 10 13:47:19 bastion-02 sshd[30958]: Invalid user oracle from 198.51.100.29 port 59057
+Jan 10 13:47:23 bastion-02 sshd[30959]: Failed password for invalid user oracle from 198.51.100.29 port 53768 ssh2
+Jan 10 13:47:24 bastion-02 sshd[30960]: Invalid user postgres from 198.51.100.29 port 53506
+Jan 10 13:47:25 bastion-02 sshd[30961]: Failed password for invalid user guest from 198.51.100.29 port 48080 ssh2
+Jan 10 13:47:27 bastion-02 sshd[30962]: Failed password for admin from 198.51.100.29 port 59800 ssh2
+Jan 10 13:47:28 bastion-02 sshd[30963]: Failed password for invalid user oracle from 198.51.100.29 port 31399 ssh2
+Jan 10 13:47:29 bastion-02 sshd[30964]: Invalid user postgres from 198.51.100.29 port 45962
+Jan 10 13:47:31 bastion-02 sshd[30965]: Failed password for invalid user oracle from 198.51.100.29 port 34496 ssh2
+Jan 10 13:47:33 bastion-02 sshd[30966]: Invalid user oracle from 198.51.100.29 port 45269
+Jan 10 13:47:36 bastion-02 sshd[30967]: Failed password for invalid user test from 198.51.100.29 port 30185 ssh2
+Jan 10 13:47:39 bastion-02 sshd[30968]: Invalid user test from 198.51.100.29 port 38519
+Jan 10 13:47:42 bastion-02 sshd[30969]: Failed password for invalid user test from 198.51.100.29 port 37204 ssh2
+Jan 10 13:47:43 bastion-02 sshd[30970]: Invalid user test from 198.51.100.29 port 30973
+Jan 10 13:47:46 bastion-02 sshd[30971]: Failed password for invalid user oracle from 198.51.100.29 port 51218 ssh2
+Jan 10 13:47:46 bastion-02 sshd[30971]: error: maximum authentication attempts exceeded for oracle from 198.51.100.29 port 51218 ssh2 [preauth]
+Jan 10 13:47:46 bastion-02 sshd[30971]: Connection closed by authenticating user oracle 198.51.100.29 port 51218 [preauth]

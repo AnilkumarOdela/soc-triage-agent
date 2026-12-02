@@ -45,6 +45,25 @@ class LogEvent(BaseModel):
     raw: str
 
 
+_MONTH_MAP: dict[str, int] = {
+    "Jan": 1,
+    "Feb": 2,
+    "Mar": 3,
+    "Apr": 4,
+    "May": 5,
+    "Jun": 6,
+    "Jul": 7,
+    "Aug": 8,
+    "Sep": 9,
+    "Oct": 10,
+    "Nov": 11,
+    "Dec": 12,
+}
+
+_SYSLOG_PREFIX_RE = re.compile(
+    r"^(?P<mon>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\b"
+)
+
 _HEADER_RE = re.compile(
     r"^(?P<ts>(?:\d{4}-\d{2}-\d{2}T\S+|[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}))"
     r"\s+(?P<host>\S+)\s+sshd(?:\[(?P<pid>\d+)\])?:\s+(?P<msg>.+)$"
@@ -205,11 +224,32 @@ def parse_auth_line(line: str, default_year: int | None = None) -> LogEvent | No
     return None
 
 
-def parse_auth_lines(lines: Iterable[str], default_year: int | None = None) -> list[LogEvent]:
-    """Parse an iterable of auth log lines, skipping unrecognized entries."""
+def parse_auth_lines(
+    lines: Iterable[str],
+    default_year: int | None = None,
+    rollover_year: bool = True,
+) -> list[LogEvent]:
+    """
+    Parse an iterable of auth log lines, skipping unrecognized entries.
+
+    When ``rollover_year`` is True, classic syslog timestamps increment the active
+    year whenever the month number decreases between consecutive lines (e.g. Dec -> Jan).
+    """
+    current_year = default_year if default_year is not None else datetime.now(timezone.utc).year
+    prev_month: int | None = None
     events: list[LogEvent] = []
+
     for line in lines:
-        parsed = parse_auth_line(line, default_year=default_year)
+        if rollover_year and isinstance(line, str):
+            clean = _strip_control_chars(line).strip()
+            prefix_match = _SYSLOG_PREFIX_RE.match(clean)
+            if prefix_match is not None:
+                month_num = _MONTH_MAP[prefix_match.group("mon")]
+                if prev_month is not None and month_num < prev_month:
+                    current_year += 1
+                prev_month = month_num
+
+        parsed = parse_auth_line(line, default_year=current_year)
         if parsed is not None:
             events.append(parsed)
     return events

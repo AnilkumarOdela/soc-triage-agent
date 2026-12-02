@@ -18,3 +18,23 @@
   - Regex patterns cover the 5 core OpenSSH auth messages and ignore other PAM/sshd/key-mismatch formats (e.g., `PAM: authentication failure`, `Connection reset by`, or `rhost=` lines in some LogHub Linux logs).
 - **Open questions:**
   - None.
+
+## Phase 2: Data Tooling
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `pyproject.toml` (added `pandas>=2.0`, `numpy>=1.26`) and `src/soc_agent/schemas.py` (added `AttackClass` and `LabelledAlert` with `source_dataset` consistency validation).
+  - Updated `src/soc_agent/ingestion/auth_log.py` and `src/soc_agent/ingestion/cli.py`: added classic syslog month-wrap year rollover (`rollover_year=True` in `parse_auth_lines`) and line-by-line streaming in the CLI.
+  - Created `src/soc_agent/ingestion/cicids2017.py`: chunked CSV reader stripping whitespace headers, parsing `DD/MM/YYYY H:MM` timestamps (with WorkingHours 1..7 PM adjustment), clamping negative CICFlowMeter durations, grouping by `(src_ip, 60s window)`, labelling via `attack_flow_ratio >= 0.5` while retaining `flow_label_counts` in `features`, and deterministic downsampling (`sample_cicids_records`).
+  - Created `scripts/generate_synthetic_logs.py`: seeded generator (`--seed 42`) producing `sshd` log lines and `LabelledAlert`s tagged `synthetic` for SSH brute force (`T1110`), port scan (`T1046`), and benign look-alikes (mistyped password then success, repeated backup logins, admin subnet health scan).
+  - Created `scripts/label_helper.py`: interactive terminal CLI displaying each unlabelled LogHub window (features + delimited raw lines), validating verdicts/attack classes/MITRE IDs, flushing/fsyncing after every item for stop/resume, and providing `--build-splits` for ~60/40 stratified `dev.jsonl`/`test.jsonl` creation with a locked-test overwrite guard.
+  - Generated `data/labelled/cicids2017_alerts.jsonl` (270 records), `data/labelled/synthetic_sshd.log` (416 lines), `data/labelled/synthetic_alerts.jsonl` (69 records), `data/labelled/loghub_unlabelled.jsonl` (120 sampled windows from `SSH.log`), initial `data/labelled/dev.jsonl` (203) and `data/labelled/test.jsonl` (136), and documented dataset years/rules in `data/README.md`.
+- **What was tested:**
+  - `pytest -v` passed all 61 unit tests (`test_schemas.py`, `test_auth_log.py`, `test_alert_builder.py`, `test_cicids2017.py`, `test_synthetic_and_label_helper.py`), covering Dec->Jan rollover, CICIDS2017 header stripping/missing-seconds/PM-shift/chunking/50%-threshold/negative-duration/sampling, synthetic determinism, interactive save/resume, and stratified split locking.
+  - Verified manually against real `data/raw/SSH.log` (655,147 lines -> 244,354 events -> 4,206 alerts across 2017-12-10 to 2018-01-07) and CICIDS2017 Tuesday + Friday CSVs (732,376 combined rows -> 270 sampled alerts).
+- **Known weaknesses:**
+  - `data/labelled/loghub_labelled.jsonl` is not populated yet because LogHub gold labels require manual review by the student via `scripts/label_helper.py`; current `dev.jsonl`/`test.jsonl` only contain `cicids2017` and `synthetic` until LogHub labelling is completed.
+  - CICIDS2017 `WorkingHours` CSV timestamps lack seconds and AM/PM markers, so shifting hours `1..7` to `13..19` assumes daytime WorkingHours captures (disable via `adjust_pm=False` for 24h logs).
+  - All CICIDS2017 attack flows (`SSH-Patator`, `PortScan`) originate from a single lab attacker IP (`172.16.0.1`), which models and baselines could overfit to if `src_ip` is used as a feature.
+- **Open questions:**
+  - None (student should label `data/labelled/loghub_unlabelled.jsonl` using `scripts/label_helper.py` before running Phase 4/7 real-LogHub evaluations).

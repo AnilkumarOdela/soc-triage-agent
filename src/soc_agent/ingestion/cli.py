@@ -35,7 +35,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--year",
         type=int,
         default=datetime.now(timezone.utc).year,
-        help="Default year for classic syslog timestamps (defaults to current UTC year).",
+        help=(
+            "Start year for classic syslog timestamps; rolls forward on month wrap "
+            "(defaults to current UTC year)."
+        ),
     )
     parser.add_argument(
         "--dataset",
@@ -74,10 +77,16 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
         print(f"Error: log file not found: {logfile}", file=sys.stderr)
         return 1
 
-    with logfile.open("r", encoding="utf-8", errors="replace") as fh:
-        lines = fh.readlines()
+    line_count = 0
 
-    events = parse_auth_lines(lines, default_year=args.year)
+    def _iter_lines():
+        nonlocal line_count
+        with logfile.open("r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                line_count += 1
+                yield line
+
+    events = parse_auth_lines(_iter_lines(), default_year=args.year)
     dataset: SourceDataset = args.dataset
     alerts = build_alerts(
         events,
@@ -93,7 +102,7 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
             fh.write(alert.model_dump_json() + "\n")
 
     print(
-        f"Parsed {len(events)} events from {len(lines)} lines -> "
+        f"Parsed {len(events)} events from {line_count} lines -> "
         f"wrote {len(alerts)} alerts to {out_path}"
     )
     return 0

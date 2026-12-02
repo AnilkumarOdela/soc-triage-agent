@@ -247,3 +247,27 @@ def test_alert_json_round_trip() -> None:
     json_str = original.model_dump_json()
     restored = Alert.model_validate_json(json_str)
     assert restored == original
+
+
+def test_labelled_alert_validation_and_round_trip() -> None:
+    """LabelledAlert enforces matching source_dataset and round-trips cleanly."""
+    from soc_agent.schemas import LabelledAlert
+
+    alert = Alert(**valid_alert_data())
+    labelled = LabelledAlert(
+        alert=alert,
+        source_dataset="synthetic",
+        verdict="true_positive",
+        attack_class="ssh_bruteforce",
+        mitre_technique_id="T1110",
+        label_source="synthetic_generator",
+    )
+    restored = LabelledAlert.model_validate_json(labelled.model_dump_json())
+    assert restored == labelled
+
+    with pytest.raises(ValidationError):
+        LabelledAlert(
+            alert=alert,
+            source_dataset="loghub",  # mismatches alert.source_dataset == "synthetic"
+            verdict="true_positive",
+        )

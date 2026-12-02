@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 # ── Enumerations (as Literals so Pydantic enforces them) ─────────────────────
@@ -22,6 +22,8 @@ SourceDataset = Literal["loghub", "cicids2017", "synthetic"]
 Verdict = Literal["true_positive", "false_positive", "needs_review"]
 
 Severity = Literal["low", "medium", "high", "critical"]
+
+AttackClass = Literal["ssh_bruteforce", "port_scan", "benign", "other"]
 
 
 # ── Sub-models ────────────────────────────────────────────────────────────────
@@ -108,3 +110,37 @@ class TriageReport(BaseModel):
         if not math.isfinite(v):
             raise ValueError("confidence must be a finite number")
         return v
+
+
+class LabelledAlert(BaseModel):
+    """Gold-labelled alert record used for training and offline evaluation."""
+
+    alert: Alert = Field(..., description="Normalized Alert object.")
+    source_dataset: SourceDataset = Field(
+        ...,
+        description="Origin dataset tag ('loghub', 'cicids2017', or 'synthetic').",
+    )
+    verdict: Verdict = Field(..., description="Gold triage verdict.")
+    attack_class: AttackClass | None = Field(
+        default=None,
+        description="Normalized attack class ('ssh_bruteforce', 'port_scan', 'benign', 'other').",
+    )
+    mitre_technique_id: str | None = Field(
+        default=None,
+        description="MITRE ATT&CK technique ID (e.g. 'T1110', 'T1046'), or None for benign.",
+    )
+    label_source: str = Field(
+        default="human",
+        description="Provenance of the label (e.g. 'human', 'cicids2017_flow_label', 'synthetic_generator').",
+    )
+    notes: str | None = Field(default=None, description="Optional analyst or generator note.")
+
+    @model_validator(mode="after")
+    def _dataset_matches_alert(self) -> "LabelledAlert":
+        """Ensure top-level source_dataset matches the wrapped Alert's source_dataset."""
+        if self.source_dataset != self.alert.source_dataset:
+            raise ValueError(
+                f"source_dataset ({self.source_dataset}) must match alert.source_dataset "
+                f"({self.alert.source_dataset})"
+            )
+        return self
