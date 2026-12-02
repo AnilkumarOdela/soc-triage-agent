@@ -152,7 +152,10 @@ def test_dev_split_alerts_never_leak_labels_into_prompts() -> None:
         return
     lines = [line for line in dev_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     assert len(lines) > 0
-    assert isinstance(PROMPT_VERSION, str) and PROMPT_VERSION
+    assert isinstance(PROMPT_VERSION, str) and PROMPT_VERSION == "v1.1"
+    sys_p, _ = build_triage_prompts(LabelledAlert.model_validate_json(lines[0]).alert)
+    assert "CONFIDENCE RUBRIC" in sys_p
+    assert "needs_review" in sys_p
 
     # Keys that must never appear in user_prompt or parsed <DATA> JSON;
     # system_prompt mentions "verdict" in the output schema, so exclude "verdict" when checking system_prompt.

@@ -37,6 +37,7 @@ class AgentRun(BaseModel):
     report: TriageReport
     retrieved_technique_ids: list[str] = Field(default_factory=list)
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
+    tools_returned_data: list[str] = Field(default_factory=list)
     tool_failures: list[str] = Field(default_factory=list)
     latency_ms: float = Field(default=0.0, ge=0.0)
     retries: int = Field(default=0, ge=0)
@@ -79,6 +80,18 @@ class _AgentState(TypedDict):
     final_report: TriageReport | None
     fallback_used: bool
     route_decision: Literal["retry", "done"]
+
+
+def tool_call_returned_data(call: dict[str, Any]) -> bool:
+    """Return True only when a tool call carried real information (not empty/no_signal/unavailable)."""
+    if "returned_data" in call:
+        return bool(call["returned_data"])
+    status = call.get("status")
+    if status != "ok":
+        return False
+    if call.get("tool") == "related_events":
+        return int(call.get("total_count") or 0) > 0
+    return True
 
 
 def _sum_optional_tokens(current: int | None, added: int | None) -> int | None:
@@ -141,11 +154,13 @@ def build_triage_graph(
             exclude_alert_id=alert.id,
             db_path=events_db_path if events_db_path is not None else settings.events_db_path,
         )
+        rel_returned_data = rel.status == "ok" and rel.total_count > 0
         tool_calls.append(
             {
                 "tool": "related_events",
                 "status": rel.status,
                 "total_count": rel.total_count,
+                "returned_data": rel_returned_data,
                 "error": rel.error,
             }
         )
@@ -154,6 +169,7 @@ def build_triage_graph(
 
         # 2. IP reputation (AbuseIPDB or static blocklist)
         ip_rep = ip_reputation_fn(alert.src_ip)
+        ip_returned_data = ip_rep.status == "ok"
         tool_calls.append(
             {
                 "tool": "ip_reputation",
@@ -161,6 +177,7 @@ def build_triage_graph(
                 "source": ip_rep.source,
                 "is_malicious": ip_rep.is_malicious,
                 "cached": ip_rep.cached,
+                "returned_data": ip_returned_data,
                 "error": ip_rep.error,
             }
         )
@@ -174,11 +191,13 @@ def build_triage_graph(
                 top_id,
                 stix_path=stix_path if stix_path is not None else settings.kb_stix_path,
             )
+            lookup_returned_data = lookup.status == "ok"
             tool_calls.append(
                 {
                     "tool": "attack_lookup",
                     "technique_id": top_id,
                     "status": lookup.status,
+                    "returned_data": lookup_returned_data,
                     "error": lookup.error,
                 }
             )
@@ -372,6 +391,11 @@ def run_agent(
         report=final_report,
         retrieved_technique_ids=final_state["retrieved_technique_ids"],
         tool_calls=final_state["tool_calls"],
+        tools_returned_data=[
+            str(call["tool"])
+            for call in final_state["tool_calls"]
+            if tool_call_returned_data(call)
+        ],
         tool_failures=final_state["tool_failures"],
         latency_ms=round(elapsed_ms, 3),
         retries=final_state["retries"],

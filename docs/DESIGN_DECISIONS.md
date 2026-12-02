@@ -138,3 +138,20 @@
 - **Decision:** Defined `PROMPT_VERSION = "v1.0"` in `src/soc_agent/agent/prompts.py`, included it in `DiskLLMCache.make_key(...)` and `AgentRun.prompt_version`, and added `LLM_TIMEOUT_S` (default `60.0`) to `Settings` and `LLMClient`.
 - **Alternatives:** Keying the cache only by `(model, system, user)` and hardcoding `timeout_seconds=60.0`.
 - **Why:** Including `PROMPT_VERSION` invalidates stale cache entries cleanly on prompt revisions and records exact prompt provenance per `AgentRun`; `LLM_TIMEOUT_S` lets slow/free-tier endpoints be tuned via `.env`.
+
+## Step 0 + Phase 6A: Store, FastAPI Backend, Demo Data & Service Layer
+
+### 26. Explicit RFC1918/internal `_PRIVATE_NETWORKS` and `"no_signal"` status in `ip_reputation`
+- **Decision:** Return `status="no_signal"` (rather than `"ok"`) for private/internal IPs and for IPs absent from the local static blocklist when `ABUSEIPDB_API_KEY` is unset, while excluding RFC 5737 `TEST-NET` ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) from `_PRIVATE_NETWORKS`.
+- **Alternatives:** Using Python 3.12's `ipaddress.is_private` directly (which flags `TEST-NET` documentation ranges as private) or keeping `"ok"` with `is_malicious=False` on blocklist misses.
+- **Why:** Returning `"ok"` / `is_malicious=False` misled the LLM and telemetry into treating missing coverage as clean reputation, while excluding RFC 5737 `TEST-NET` preserves offline blocklist and synthetic external attacker fixtures.
+
+### 27. Shared `alerts` table with `ON CONFLICT DO UPDATE` and SQLite window-function aggregations
+- **Decision:** Keep a single `alerts` table in SQLite shared between `SOCStore` and `related_events` (migrating Phase 5 columns via `ALTER TABLE` if missing and updating `upsert_alert_events` to `ON CONFLICT DO UPDATE`), and compute all `GET /metrics/summary` aggregates—including `p50`/`p95` latency and `json_each` destination-port counts—in pure SQL.
+- **Alternatives:** Maintaining a separate database for `related_events`, or loading all `triage_runs` rows into Python/pandas to compute percentiles and histograms.
+- **Why:** One shared `alerts` table avoids dual-write drift during `POST /triage`, `ON CONFLICT DO UPDATE` preserves `raw`/`features_json`/`is_demo` on batch indexing, and SQL CTE/window queries keep dashboard reads fast and cacheable for Phase 6B.
+
+### 28. Auto-seeding `SOCService(mode="demo")` backed by a deterministic `is_demo=True` store
+- **Decision:** Keep the deterministic demo database generator in `src/soc_agent/store/demo_seed.py` (invoked by `scripts/seed_demo_data.py` and as a fallback in `SOCService(mode="demo")` if `demo_db_path` is absent), tag every row `is_demo=1`, and refuse to reset any DB containing `is_demo=0` rows.
+- **Alternatives:** Committing a binary `data/demo_soc.sqlite3` file to git or shipping a separate JSON fixture parser for Demo Mode.
+- **Why:** `*.sqlite3` is gitignored, so auto-seeding on first Demo Mode launch guarantees zero-setup offline UI execution while exercising the exact same SQL queries as production mode without risking real triage data.

@@ -143,6 +143,27 @@ def test_ip_reputation_static_blocklist_and_cache(tmp_path: Path) -> None:
     assert hit.abuse_confidence_score == 100
     assert hit.cached is False
 
+    # IP absent from existing blocklist (with no API key) returns "no_signal", not "ok"
+    absent = check_ip_reputation(
+        "64.4.54.254",
+        api_key="",
+        blocklist_path=blocklist,
+        cache_dir=cache_dir,
+    )
+    assert absent.status == "no_signal"
+    assert absent.is_malicious is None
+
+    # Private/RFC1918 IP returns "no_signal" even when an API key is configured
+    priv = check_ip_reputation(
+        "10.10.2.15",
+        api_key="fake-abuse-key",
+        blocklist_path=blocklist,
+        cache_dir=cache_dir,
+    )
+    assert priv.status == "no_signal"
+    assert priv.source == "none"
+    assert priv.is_malicious is None
+
     # Second call reads from cache even if blocklist is removed
     blocklist.unlink()
     hit_cached = check_ip_reputation(

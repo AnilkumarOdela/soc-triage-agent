@@ -21,7 +21,7 @@ MAX_HOST_LEN = 64
 MAX_RAW_LEN = 1000
 MAX_RAW_LINES = 20
 MAX_TOP_USERNAMES = 10
-PROMPT_VERSION = "v1.0"
+PROMPT_VERSION = "v1.1"
 
 # Gold-label and dataset-leakage keys that MUST NEVER appear in LLM prompts.
 FORBIDDEN_LEAKAGE_KEYS: frozenset[str] = frozenset(
@@ -185,6 +185,17 @@ def build_system_prompt(confidence_threshold: float = 0.60) -> str:
         "  }\n"
         "- For benign / false_positive alerts, set mitre_technique to null.\n"
         "- When citing a MITRE ATT&CK technique, choose an active technique ID supported by the context.\n"
+        "\n"
+        "CONFIDENCE RUBRIC:\n"
+        "- 0.90 - 1.00: Reserve only for clear, unambiguous cases where several independent indicators agree "
+        "(e.g., strong malicious telemetry corroborated by external IP reputation or correlated history, "
+        "or unmistakable routine baseline traffic with zero suspicious indicators).\n"
+        "- 0.70 - 0.89: Telemetry strongly supports the verdict, with minor gaps or missing external corroboration.\n"
+        "- 0.50 - 0.69: Evidence is mixed, partial, or plausibly consistent with either legitimate administrative/"
+        "operational activity or malicious activity (for example, low-volume anomalies or internal/unverified sources "
+        "without independent confirmation).\n"
+        "- Below 0.50: Evidence is ambiguous or conflicting; set verdict to \"needs_review\" when you cannot "
+        "reliably tell whether the activity is malicious or benign.\n"
     )
 
 
@@ -204,6 +215,9 @@ def _format_kb_context(kb_techniques: list[RetrievedTechnique] | None) -> str:
 def _format_ip_reputation(ip_rep: IPReputationResult | None) -> str:
     if ip_rep is None:
         return "Not queried."
+    if ip_rep.status == "no_signal":
+        detail = sanitize_untrusted_text(ip_rep.error, max_len=120) if ip_rep.error else "no reputation data"
+        return f"No signal ({detail}; neither confirmed malicious nor confirmed benign)."
     if ip_rep.status != "ok":
         return f"Unavailable ({sanitize_untrusted_text(ip_rep.error, max_len=120)})"
     return json.dumps(

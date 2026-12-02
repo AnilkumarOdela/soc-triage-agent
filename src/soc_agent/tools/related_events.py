@@ -118,9 +118,18 @@ def upsert_alert_events(db_path: Path | str, alerts: Iterable[Alert]) -> int:
     with sqlite3.connect(str(path), timeout=5.0) as conn:
         conn.executemany(
             """
-            INSERT OR REPLACE INTO alerts
+            INSERT INTO alerts
                 (id, timestamp, source, source_dataset, host, src_ip, dst_ip, user, event_type)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                timestamp = excluded.timestamp,
+                source = excluded.source,
+                source_dataset = excluded.source_dataset,
+                host = excluded.host,
+                src_ip = excluded.src_ip,
+                dst_ip = excluded.dst_ip,
+                user = excluded.user,
+                event_type = excluded.event_type
             """,
             rows,
         )

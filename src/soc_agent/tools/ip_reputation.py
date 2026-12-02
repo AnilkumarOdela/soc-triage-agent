@@ -24,7 +24,7 @@ from soc_agent.config import get_settings
 class IPReputationResult(BaseModel):
     """Typed output of ``check_ip_reputation``."""
 
-    status: Literal["ok", "unavailable"]
+    status: Literal["ok", "no_signal", "unavailable"]
     ip: str
     source: Literal["abuseipdb", "static_blocklist", "none"]
     is_malicious: bool | None = None
@@ -35,6 +35,32 @@ class IPReputationResult(BaseModel):
     isp: str | None = None
     cached: bool = False
     error: str | None = None
+
+
+# Actual internal/non-routable networks (RFC 1918, loopback, link-local, CGNAT,
+# ULA, unspecified). RFC 5737 TEST-NET ranges (192.0.2.0/24, 198.51.100.0/24,
+# 203.0.113.0/24) are intentionally excluded so offline fixtures/blocklist demos work.
+_PRIVATE_NETWORKS = (
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),
+    ipaddress.ip_network("0.0.0.0/8"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("fe80::/10"),
+    ipaddress.ip_network("::/128"),
+)
+
+
+def _is_private_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if ip_obj.is_multicast:
+        return True
+    return any(
+        ip_obj.version == net.version and ip_obj in net for net in _PRIVATE_NETWORKS
+    )
 
 
 def _cache_file(cache_dir: Path, mode: str, ip_norm: str) -> Path:
@@ -109,12 +135,13 @@ def _check_static_blocklist(
             )
 
     return IPReputationResult(
-        status="ok",
+        status="no_signal",
         ip=ip_str,
         source="static_blocklist",
-        is_malicious=False,
-        abuse_confidence_score=0,
-        total_reports=0,
+        is_malicious=None,
+        abuse_confidence_score=None,
+        total_reports=None,
+        error="no AbuseIPDB API key and IP absent from local static blocklist",
     )
 
 
@@ -201,6 +228,15 @@ def check_ip_reputation(
         )
 
     ip_norm = str(ip_obj)
+    if _is_private_ip(ip_obj):
+        return IPReputationResult(
+            status="no_signal",
+            ip=ip_norm,
+            source="none",
+            is_malicious=None,
+            error="private or non-routable IP address",
+        )
+
     resolved_key = api_key if api_key is not None else settings.abuseipdb_api_key
     resolved_key = resolved_key.strip() if resolved_key else None
     mode = "abuseipdb" if resolved_key else "static_blocklist"

@@ -71,6 +71,9 @@ class Settings(BaseModel):
     confidence_threshold: float = Field(default=0.60, ge=0.0, le=1.0)
     api_host: str = Field(default="0.0.0.0")
     api_port: int = Field(default=8000)
+    api_base_url: str = Field(default="http://127.0.0.1:8000")
+    api_max_body_bytes: int = Field(default=65536, ge=1024)
+    demo_db_path: Path = Field(default=Path("./data/demo_soc.sqlite3"))
     log_level: str = Field(default="INFO")
 
 
@@ -119,5 +122,8 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
         confidence_threshold=confidence_threshold,
         api_host=os.getenv("API_HOST", "0.0.0.0").strip() or "0.0.0.0",
         api_port=api_port,
+        api_base_url=(_optional_env("API_BASE_URL") or "http://127.0.0.1:8000").rstrip("/"),
+        api_max_body_bytes=_int_env("API_MAX_BODY_BYTES", 65536, minimum=1024),
+        demo_db_path=Path(_optional_env("DEMO_DB_PATH") or "./data/demo_soc.sqlite3"),
         log_level=os.getenv("LOG_LEVEL", "INFO").strip() or "INFO",
     )

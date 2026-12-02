@@ -152,6 +152,8 @@ def test_agent_valid_output_with_rag_and_tools(tmp_path: Path) -> None:
     assert run.report.needs_human is False
     assert run.retrieved_technique_ids == ["T1110"]
     assert {c["tool"] for c in run.tool_calls} == {"related_events", "ip_reputation", "attack_lookup"}
+    assert set(run.tools_returned_data) == {"related_events", "ip_reputation", "attack_lookup"}
+    assert all(c["returned_data"] is True for c in run.tool_calls)
     assert run.tool_failures == []
     assert run.retries == 0
     assert run.fallback_used is False
@@ -284,6 +286,48 @@ def test_agent_tool_timeout_degrades_gracefully(tmp_path: Path) -> None:
     assert len(run.tool_failures) == 2
     assert any("ip_reputation" in f for f in run.tool_failures)
     assert any("related_events" in f for f in run.tool_failures)
+    assert run.tools_returned_data == ["attack_lookup"]
+
+
+def test_agent_ip_no_signal_not_counted_as_failure_or_returned_data(tmp_path: Path) -> None:
+    def no_signal_ip(*args, **kwargs) -> IPReputationResult:
+        return IPReputationResult(
+            status="no_signal",
+            ip="10.10.2.15",
+            source="none",
+            is_malicious=None,
+            error="private or non-routable IP address",
+        )
+
+    def empty_related(*args, **kwargs) -> RelatedEventsResult:
+        return RelatedEventsResult(
+            status="empty",
+            src_ip="10.10.2.15",
+            window_minutes=30,
+            total_count=0,
+            events=[],
+        )
+
+    fake = FakeLLM(_valid_json(alert_id="priv-1"))
+    run = run_agent(
+        _make_alert(alert_id="priv-1", src_ip="10.10.2.15"),
+        use_rag=True,
+        use_tools=True,
+        llm=fake,
+        retriever=_StubRetriever(),  # type: ignore[arg-type]
+        valid_attack_ids={"T1110"},
+        settings=Settings(confidence_threshold=0.60, llm_cache_dir=tmp_path),
+        related_events_fn=empty_related,
+        ip_reputation_fn=no_signal_ip,
+        attack_lookup_fn=_ok_attack_lookup,
+    )
+
+    assert run.tool_failures == []
+    assert run.tools_returned_data == ["attack_lookup"]
+    ip_call = next(c for c in run.tool_calls if c["tool"] == "ip_reputation")
+    assert ip_call["status"] == "no_signal"
+    assert ip_call["returned_data"] is False
+    assert "No signal" in fake.calls[0]["user"]
 
 
 def test_agent_ablation_flags_disable_rag_and_tools(tmp_path: Path) -> None:
@@ -475,14 +519,20 @@ def test_run_batch_populates_related_events_from_earlier_same_dataset_alerts(tmp
     # First synthetic alert has 0 earlier events
     assert rel_by_id["syn-1"]["status"] == "empty"
     assert rel_by_id["syn-1"]["total_count"] == 0
+    assert rel_by_id["syn-1"]["returned_data"] is False
+    assert "related_events" not in runs[0].tools_returned_data
     # CICIDS alert at +2m must NOT see synthetic syn-1
     assert rel_by_id["cicids-1"]["status"] == "empty"
+    assert rel_by_id["cicids-1"]["returned_data"] is False
     # syn-2 at +5m sees only syn-1 (not cicids-1, not itself, not future syn-3)
     assert rel_by_id["syn-2"]["status"] == "ok"
     assert rel_by_id["syn-2"]["total_count"] == 1
+    assert rel_by_id["syn-2"]["returned_data"] is True
+    assert "related_events" in runs[2].tools_returned_data
     # syn-3 at +8m sees syn-1 and syn-2 (total_count == 2)
     assert rel_by_id["syn-3"]["status"] == "ok"
     assert rel_by_id["syn-3"]["total_count"] == 2
+    assert rel_by_id["syn-3"]["returned_data"] is True
     # Prompt for syn-2 mentions syn-1 inside RELATED_EVENTS_IN_WINDOW, never cicids-1 or syn-3
     syn2_prompt = fake.calls[2]["user"]
     assert "syn-1" in syn2_prompt

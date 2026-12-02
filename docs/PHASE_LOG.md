@@ -136,3 +136,23 @@
   - `data/labelled/dev.jsonl` still has 0 `loghub` records until `scripts/label_helper.py` is run manually.
 - **Open questions:**
   - None.
+
+## Step 0 + Phase 6A: Calibration Fix, SQLite Store, FastAPI Backend, Demo Data & Service Layer
+
+- **Status:** Completed
+- **What was built:**
+  - **Step 0 (`ip_reputation` + confidence rubric):** Updated `src/soc_agent/tools/ip_reputation.py` to return `status="no_signal"` (instead of `"ok"`) for private/internal IPs or when no `ABUSEIPDB_API_KEY` is configured and the IP is absent from the static blocklist; updated `src/soc_agent/agent/graph.py` (`tools_returned_data` + per-call `"returned_data"` flag) so empty/`no_signal`/`unavailable` calls do not count as returned data; added a general `CONFIDENCE RUBRIC` to `src/soc_agent/agent/prompts.py` and bumped `PROMPT_VERSION = "v1.1"`.
+  - **SQLite Store (`src/soc_agent/store/db.py`):** Created `SOCStore` and `init_db` managing `alerts`, `triage_runs`, and `feedback` tables with indexes on `timestamp`, `severity`, `verdict`, and `source_dataset`, backward-compatible column migration for Phase 5 `alerts` DBs, shared `related_events` querying (`ON CONFLICT DO UPDATE` in `related_events.py`), and pure-SQL dashboard aggregations (`get_metrics_summary` with SQL window-function `p50`/`p95` latency, confidence histogram bins, needs-human over time, rates, and analyst agreement).
+  - **FastAPI App (`src/soc_agent/api/main.py`):** Implemented `create_app` + `uvicorn` entrypoint bound to `API_HOST`/`API_PORT` with `GET /health`, `POST /triage`, `GET /alerts`, `GET /alerts/{id}`, `GET /history`, `POST /feedback`, and `GET /metrics/summary`, enforcing HTTP `413`/`422` oversized-input rejection and exposing `is_demo`.
+  - **Demo Seeder & Service Layer:** Created deterministic `src/soc_agent/store/demo_seed.py` + `scripts/seed_demo_data.py` (`data/demo_soc.sqlite3`, 280 alerts, 280 triage runs, 128 feedback rows over 28 days, all `is_demo=True`, refusing to overwrite non-demo DBs and never reading `test.jsonl`), and unified `src/soc_agent/ui/services.py` (`SOCService` with `api` and `demo` modes).
+  - **Schemas & Config:** Added shared Phase 6A Pydantic models in `src/soc_agent/schemas.py` and `API_BASE_URL`, `API_MAX_BODY_BYTES`, `DEMO_DB_PATH` in `src/soc_agent/config.py` / `.env.example`.
+- **What was tested:**
+  - `python -m pytest -q`: 106 passed (zero network calls, `FakeLLM` + `TestClient`, including `test_store_api.py` covering all endpoints, SQL fixture aggregate exactness, filters/pagination, feedback saving, oversized input `413`/`422` rejection, prompt-injection username inside `<DATA>`, demo seeder, and `SOCService` API + Demo modes).
+  - Reran the 10-alert `dev.jsonl` smoke test (`gemini-3.5-flash-lite`, `PROMPT_VERSION="v1.1"`): `11ad44a175` triggered `needs_review` (`confidence=0.50`, `needs_human=True`); `a0dfd6cc90` dropped confidence (`0.85 -> 0.75`) and `af572d1180` (`0.95 -> 0.85`) without `ip_reputation` signal; `d92a23cfde` (admin subnet scan) and `98c73a4421` (low-volume ramp-up port scan) remained misclassified at `0.85`.
+  - Seeded `data/demo_soc.sqlite3` (`280` alerts, `280` runs, `128` feedback entries) and verified `SOCService(mode="demo").get_metrics_summary()`.
+- **Known weaknesses:**
+  - Live `POST /triage` still relies on external `ip_reputation` (`no_signal` without `ABUSEIPDB_API_KEY`); in the 10-alert dev smoke test, `needs_human` fired on `11ad44a175` (`0.50`) but not on `d92a23cfde` (`0.85`) or `98c73a4421` (`0.85`).
+  - `POST /triage` runs synchronously in the request thread, so slow LLM/timeout calls block the HTTP worker until `LLM_TIMEOUT_S`.
+  - `cost_usd` in `triage_runs` uses an indicative static per-model token pricing map (`_MODEL_PRICING_PER_M`) rather than live provider billing APIs.
+- **Open questions:**
+  - None.
