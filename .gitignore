@@ -1,7 +1,10 @@
 # ── Data / secrets ────────────────────────────────────────────────────────────
 .env
 data/raw/*
+data/raw/*.log
 !data/raw/.gitkeep
+/alerts.jsonl
+/real_alerts.jsonl
 
 # ── Python artefacts ──────────────────────────────────────────────────────────
 __pycache__/

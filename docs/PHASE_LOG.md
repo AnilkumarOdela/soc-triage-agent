@@ -10,8 +10,8 @@
   - Created `src/soc_agent/ingestion/cli.py`: `python -m soc_agent.ingestion.cli` exporting JSONL `Alert` records.
   - Created `tests/fixtures/auth_sample.log` (55 synthetic lines) and tests in `tests/test_schemas.py`, `tests/test_auth_log.py`, `tests/test_alert_builder.py`.
 - **What was tested:**
-  - `pytest -v` passed all 50 unit tests covering schema validation, all 5 `sshd` event types, syslog + ISO timestamps, unknown/malformed line handling, invalid IP -> `None`, control-character stripping, truncation, prompt-injection username safety, sliding windowing, benign vs. brute-force vs. clean login vs. slow multi-window scenarios, deterministic IDs/ordering, and CLI JSONL output.
-  - Verified CLI manually on `tests/fixtures/auth_sample.log`: parsed 53 events from 55 lines and emitted 5 alerts.
+  - `pytest -v` passed all 51 unit tests covering schema validation, all 5 `sshd` event types (including portless LogHub `Invalid user` and `Connection closed` lines), syslog + ISO timestamps, unknown/malformed line handling, invalid IP -> `None`, control-character stripping, truncation, prompt-injection username safety, sliding windowing, benign vs. brute-force vs. clean login vs. slow multi-window scenarios, deterministic IDs/ordering, and CLI JSONL output.
+  - Verified CLI manually on `tests/fixtures/auth_sample.log` (53 events from 55 lines -> 5 alerts) and `data/raw/OpenSSH_2k.log` (666 events from 2000 lines -> 17 alerts).
 - **Known weaknesses:**
   - Classic syslog timestamps lack year and timezone metadata; assumed UTC and a single `--year` (a log file crossing Dec 31 -> Jan 1 will misorder across the year rollover).
   - Non-overlapping greedy window consumption can split a continuous attack right on a fixed 5-minute boundary instead of merging adjacent bursts.

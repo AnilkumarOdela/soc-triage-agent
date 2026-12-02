@@ -60,7 +60,7 @@ _EVENT_PATTERNS: tuple[tuple[LogEventType, re.Pattern[str]], ...] = (
     (
         "ssh_invalid_user",
         re.compile(
-            r"^Invalid user (?P<user>.*?)\s+from\s+(?P<ip>\S+)\s+port\s+(?P<port>\d+)\b"
+            r"^Invalid user (?P<user>.*?)\s+from\s+(?P<ip>\S+)(?:\s+port\s+(?P<port>\d+))?\b"
         ),
     ),
     (
@@ -82,7 +82,7 @@ _EVENT_PATTERNS: tuple[tuple[LogEventType, re.Pattern[str]], ...] = (
         re.compile(
             r"^(?:Connection closed by|Disconnected from)\s+"
             r"(?:(?:(?:authenticating|invalid)\s+)?user\s+(?P<user>.+?)\s+)?"
-            r"(?P<ip>\S+)\s+port\s+(?P<port>\d+)(?:\s+\[preauth\])?\s*$"
+            r"(?P<ip>\S+)(?:\s+port\s+(?P<port>\d+))?(?:\s+\[preauth\])?\s*$"
         ),
     ),
 )

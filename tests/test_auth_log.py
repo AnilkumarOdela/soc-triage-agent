@@ -52,6 +52,25 @@ def test_parse_ssh_invalid_user() -> None:
     assert event.port == 40001
 
 
+def test_parse_loghub_sanitized_portless_lines() -> None:
+    """Sanitized LogHub OpenSSH lines omit port on Invalid user and Connection closed."""
+    invalid_line = "Dec 10 06:55:46 host-01 sshd[24200]: Invalid user webmaster from 192.168.56.50"
+    invalid_event = parse_auth_line(invalid_line, default_year=2026)
+    assert invalid_event is not None
+    assert invalid_event.event_type == "ssh_invalid_user"
+    assert invalid_event.user == "webmaster"
+    assert invalid_event.src_ip == "192.168.56.50"
+    assert invalid_event.port is None
+
+    closed_line = "Dec 10 06:55:48 host-01 sshd[24200]: Connection closed by 192.168.56.50 [preauth]"
+    closed_event = parse_auth_line(closed_line, default_year=2026)
+    assert closed_event is not None
+    assert closed_event.event_type == "ssh_preauth_disconnect"
+    assert closed_event.user is None
+    assert closed_event.src_ip == "192.168.56.50"
+    assert closed_event.port is None
+
+
 @pytest.mark.parametrize("method", ["password", "publickey"])
 def test_parse_ssh_accepted_login(method: str) -> None:
     line = f"Nov 25 10:12:05 bastion-01 sshd[1234]: Accepted {method} for admin from 192.168.56.30 port 52001 ssh2"
