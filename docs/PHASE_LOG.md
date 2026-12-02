@@ -98,3 +98,22 @@
   - Default `data/blocklist.txt` only ships RFC 5737 TEST-NET documentation entries as an offline fallback when `ABUSEIPDB_API_KEY` is unset.
 - **Open questions:**
   - None.
+
+## Phase 5B: LangGraph Triage Agent & Batch Runner
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `pyproject.toml` (added `tqdm>=4.66`), `src/soc_agent/agent/__init__.py`, and `src/soc_agent/agent/llm.py` (added explicit `http_options` timeout + `retry_options(attempts=1)` on `genai.Client` so SDK-internal retries do not multiply with `LLMClient`'s RPM limiter and backoff).
+  - Created `src/soc_agent/agent/validators.py`: markdown-fence stripping, JSON + `TriageReport` validation, `attack_ids()` verification (capturing hallucinated technique IDs), `CONFIDENCE_THRESHOLD` (`needs_human=True`) enforcement, and safe `needs_review` fallback builder.
+  - Created `src/soc_agent/agent/graph.py`: 5-node LangGraph `StateGraph` (`retrieve_context -> enrich -> reason -> validate -> route`) with single validation-retry loop, `use_rag` / `use_tools` ablation flags, and `run_agent(alert, use_rag=True, use_tools=True, model=None) -> AgentRun`.
+  - Created `src/soc_agent/agent/run.py`: resumable CLI (`python -m soc_agent.agent.run --input ... --out ... --model ... --limit N`) with `tqdm` progress, `Alert`/`LabelledAlert` unwrapping, per-alert `flush()` + `os.fsync()`, and clean early-stop on `LLMError` quota failures without writing placeholder rows.
+  - Created `tests/test_agent.py` (9 new tests).
+- **What was tested:**
+  - `python -m pytest -v`: 97 passed (mocked `FakeLLM`, covering valid output, bad JSON, hallucinated technique ID, low confidence, retry->success, retry->fallback, tool timeout, `use_rag`/`use_tools` ablation flags, prompt-injection username inside `<DATA>`, and resumable batch CLI).
+  - Real-API smoke test on 6 mixed `data/labelled/dev.jsonl` alerts (1 per `(source_dataset, attack_class)` across `cicids2017` and `synthetic`; `test.jsonl` untouched): configured `.env` primary model (`gemini-3.8-flash`) returned `503 UNAVAILABLE` and `GEMINI_MODEL_ALT` (`gemma-4-31b-it`) hit `504 DEADLINE_EXCEEDED` at 15s, so the smoke run used `--model gemini-3.5-flash-lite`: 6/6 valid JSON on first try (`retries=0`, `fallbacks=0`, `hallucinated=[]`), 5/6 verdict matches (`cicids2017` low-volume ramp-up `port_scan` missed as `false_positive`; SSH brute force mapped to sub-technique `T1110.001`), 1,539–2,026 tokens/alert, and 6/6 cache hits (`cache_hits=6`) on replay.
+- **Known weaknesses:**
+  - Low-volume CICIDS2017 `PortScan` ramp-up windows still retrieve non-port-scan techniques (`T1567`, `T1090`, `T1599`) and can be misclassified as benign.
+  - LLM sometimes predicts an exact sub-technique (`T1110.001` Password Guessing) when gold labels use the parent ID (`T1110`); Phase 7 evaluation should report both exact and parent-normalized MITRE accuracy.
+  - `data/labelled/dev.jsonl` still has 0 `loghub` records until `scripts/label_helper.py` is run manually.
+- **Open questions:**
+  - None.

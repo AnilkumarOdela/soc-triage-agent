@@ -109,3 +109,20 @@
 - **Decision:** Strip `FORBIDDEN_LEAKAGE_KEYS` (case-insensitively and recursively through `Alert.features`), unwrap `LabelledAlert` to `.alert`, strip control characters and `</DATA>`/`</RAW_LOG>`/`<<<`/`>>>` escape tags, truncate fields (`user<=64`, `host<=64`, `raw<=1000`, `top_usernames<=10`), and place all log-derived text (including `related_events`) inside `<DATA>...</DATA>`.
 - **Alternatives:** Serializing `Alert.model_dump()` directly or deleting only top-level `flow_label_counts`.
 - **Why:** Prevents both accidental label leakage (`flow_label_counts`, `attack_flow_ratio`, `source_file`, `scenario_tag`, gold labels) and prompt-injection tag breakout from attacker-controlled log strings.
+
+## Phase 5B: LangGraph Triage Agent & Batch Runner
+
+### 21. Single-attempt SDK HTTP config in `LLMClient` so `LLMClient` owns retries and RPM
+- **Decision:** Configure `genai.Client` with `HttpOptions(timeout=..., retry_options=HttpRetryOptions(attempts=1))` in `src/soc_agent/agent/llm.py`.
+- **Alternatives:** Leaving `google-genai`'s default internal `tenacity` retries active alongside `LLMClient`'s retry loop.
+- **Why:** Prevents hidden duplicate SDK retries from bypassing `RateLimiter` or blocking calls for >90s when an upstream model returns `503`/`504`.
+
+### 22. Propagate `LLMError` out of `run_agent` instead of writing fallback rows on quota exhaustion
+- **Decision:** Validation failures (bad JSON, Pydantic errors, hallucinated ATT&CK IDs) retry once and fall back to a `needs_review` (`needs_human=True`) `TriageReport`, whereas exhausted API/quota `LLMError`s propagate so `soc_agent.agent.run` stops cleanly without appending a record to `--out`.
+- **Alternatives:** Writing a `needs_review` fallback record to `--out` on HTTP 429/503 quota errors.
+- **Why:** Writing placeholder fallback records for quota errors would mark those alerts as "done" in `--out` and cause `--resume` to skip them once quota recovers.
+
+### 23. Unwrap `LabelledAlert` at the `run_agent` / `run.py` boundary
+- **Decision:** Allow `run_agent` and `load_alerts_jsonl` to accept either `Alert` or `LabelledAlert` and immediately unwrap `.alert` before entering the LangGraph state.
+- **Alternatives:** Requiring callers to manually unwrap `dev.jsonl` records before invoking the agent or batch CLI.
+- **Why:** Keeps `python -m soc_agent.agent.run --input data/labelled/dev.jsonl ...` ergonomic while ensuring gold-label fields never enter `AgentState` or prompts.

@@ -223,7 +223,13 @@ class LLMClient:
         if self._gemini_client is None:
             if not self.settings.gemini_api_key:
                 raise LLMError("GEMINI_API_KEY is required for the gemini backend.")
-            self._gemini_client = genai.Client(api_key=self.settings.gemini_api_key)
+            self._gemini_client = genai.Client(
+                api_key=self.settings.gemini_api_key,
+                http_options=genai_types.HttpOptions(
+                    timeout=int(max(1.0, self.timeout_seconds) * 1000),
+                    retry_options=genai_types.HttpRetryOptions(attempts=1),
+                ),
+            )
         return self._gemini_client
 
     def _call_gemini(self, system: str, user: str, model: str) -> tuple[str, int | None, int | None, int | None]:
