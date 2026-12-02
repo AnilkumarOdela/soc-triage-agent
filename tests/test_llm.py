@@ -8,7 +8,8 @@ import httpx
 import pytest
 from google.genai import errors as genai_errors
 
-from soc_agent.agent.llm import FakeLLM, LLMClient, LLMClientProtocol, LLMError
+from soc_agent.agent.llm import DiskLLMCache, FakeLLM, LLMClient, LLMClientProtocol, LLMError
+from soc_agent.agent.prompts import PROMPT_VERSION
 from soc_agent.config import Settings, get_settings
 
 
@@ -53,6 +54,7 @@ def test_config_reads_phase5a_env_vars(monkeypatch: pytest.MonkeyPatch, tmp_path
     monkeypatch.setenv("LLM_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("LLM_RPM", "20")
     monkeypatch.setenv("LLM_MAX_RETRIES", "4")
+    monkeypatch.setenv("LLM_TIMEOUT_S", "45.5")
     monkeypatch.setenv("ABUSEIPDB_API_KEY", "abuse-key")
 
     settings = get_settings(env_file=tmp_path / "nonexistent.env")
@@ -65,7 +67,41 @@ def test_config_reads_phase5a_env_vars(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert settings.llm_cache_dir == tmp_path / "cache"
     assert settings.llm_rpm == 20
     assert settings.llm_max_retries == 4
+    assert settings.llm_timeout_s == 45.5
     assert settings.abuseipdb_api_key == "abuse-key"
+
+    client = LLMClient(settings=settings)
+    assert client.timeout_seconds == 45.5
+
+    # Invalid/non-positive LLM_TIMEOUT_S falls back to default 60.0
+    monkeypatch.setenv("LLM_TIMEOUT_S", "0")
+    assert get_settings(env_file=tmp_path / "nonexistent.env").llm_timeout_s == 60.0
+    monkeypatch.setenv("LLM_TIMEOUT_S", "not-a-number")
+    assert get_settings(env_file=tmp_path / "nonexistent.env").llm_timeout_s == 60.0
+
+
+def test_prompt_version_changes_cache_key_and_invalidates_old_entries(tmp_path: Path) -> None:
+    k_default = DiskLLMCache.make_key("gemini-2.5-flash", "sys", "usr")
+    k_v1 = DiskLLMCache.make_key("gemini-2.5-flash", "sys", "usr", prompt_version=PROMPT_VERSION)
+    k_v2 = DiskLLMCache.make_key("gemini-2.5-flash", "sys", "usr", prompt_version="v2.0")
+    assert k_default == k_v1
+    assert k_v1 != k_v2
+
+    calls = 0
+
+    def handler(model: str, contents: object, config: object):
+        nonlocal calls
+        calls += 1
+        return SimpleNamespace(text=f"resp-{calls}", usage_metadata=None)
+
+    sdk = _FakeGeminiSDKClient(handler)
+    c1 = LLMClient(settings=_make_settings(tmp_path), gemini_client=sdk, prompt_version="v1.0")
+    c2 = LLMClient(settings=_make_settings(tmp_path), gemini_client=sdk, prompt_version="v2.0")
+    assert c1.complete("sys", "usr").text == "resp-1"
+    assert c1.complete("sys", "usr").cache_hit is True
+    r_v2 = c2.complete("sys", "usr")
+    assert r_v2.cache_hit is False
+    assert r_v2.text == "resp-2"
 
 
 def test_gemini_complete_metadata_gemma_alt_and_disk_cache(tmp_path: Path) -> None:

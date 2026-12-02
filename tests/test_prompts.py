@@ -5,7 +5,12 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from soc_agent.agent.prompts import build_triage_prompts, sanitize_alert_for_prompt
+from soc_agent.agent.prompts import (
+    FORBIDDEN_LEAKAGE_KEYS,
+    PROMPT_VERSION,
+    build_triage_prompts,
+    sanitize_alert_for_prompt,
+)
 from soc_agent.schemas import Alert, LabelledAlert
 from soc_agent.tools.related_events import RelatedEventsResult, RelatedEventSummary
 
@@ -145,25 +150,48 @@ def test_dev_split_alerts_never_leak_labels_into_prompts() -> None:
     dev_path = Path("data/labelled/dev.jsonl")
     if not dev_path.exists():
         return
-    lines = dev_path.read_text(encoding="utf-8").splitlines()[:10]
+    lines = [line for line in dev_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(lines) > 0
+    assert isinstance(PROMPT_VERSION, str) and PROMPT_VERSION
+
+    # Keys that must never appear in user_prompt or parsed <DATA> JSON;
+    # system_prompt mentions "verdict" in the output schema, so exclude "verdict" when checking system_prompt.
+    sys_forbidden = FORBIDDEN_LEAKAGE_KEYS - {"verdict"}
+
     for line in lines:
         record = LabelledAlert.model_validate_json(line)
-        _, user_prompt = build_triage_prompts(record)
-        for forbidden_key in (
-            "flow_label_counts",
-            "attack_flow_ratio",
-            "source_file",
-            "scenario_tag",
-            "attack_class",
-            "mitre_technique_id",
-            "label_source",
+        system_prompt, user_prompt = build_triage_prompts(record)
+        user_lower = user_prompt.lower()
+        sys_lower = system_prompt.lower()
+
+        for forbidden_key in FORBIDDEN_LEAKAGE_KEYS:
+            assert forbidden_key not in user_lower, f"Key {forbidden_key!r} leaked for {record.alert.id}"
+        for forbidden_key in sys_forbidden:
+            assert forbidden_key not in sys_lower, f"Key {forbidden_key!r} leaked in system prompt"
+
+        for forbidden_value in (
             "SSH-Patator",
             "PortScan",
+            "Tuesday-WorkingHours",
+            "Friday-WorkingHours",
+            "admin_subnet_health_scan",
+            "external_port_scan",
+            "cicids2017_flow_label",
+            "synthetic_generator",
         ):
-            assert forbidden_key not in user_prompt
+            assert forbidden_value not in user_prompt, (
+                f"Value {forbidden_value!r} leaked for {record.alert.id}"
+            )
+
         if record.notes:
             assert record.notes not in user_prompt
-        # Verify valid JSON block inside <DATA> parses cleanly without leakage keys
+        if record.attack_class and record.attack_class != "benign":
+            assert record.attack_class not in user_prompt
+        if record.mitre_technique_id:
+            assert record.mitre_technique_id not in user_prompt
+
+        # Verify valid JSON block inside <DATA> parses cleanly without any forbidden keys
         data_section = user_prompt.split("<DATA>\n", 1)[1].split("\nRELATED_EVENTS_IN_WINDOW:", 1)[0]
         parsed = json.loads(data_section)
-        assert "flow_label_counts" not in parsed.get("features", {})
+        feature_keys = {str(k).lower() for k in parsed.get("features", {}).keys()}
+        assert not (feature_keys & FORBIDDEN_LEAKAGE_KEYS)

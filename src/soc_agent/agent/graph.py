@@ -15,7 +15,7 @@ from langgraph.graph import END, StateGraph
 from pydantic import BaseModel, Field
 
 from soc_agent.agent.llm import LLMClientProtocol, create_llm_client
-from soc_agent.agent.prompts import build_triage_prompts
+from soc_agent.agent.prompts import PROMPT_VERSION, build_triage_prompts
 from soc_agent.agent.validators import (
     ValidationOutcome,
     build_fallback_report,
@@ -45,6 +45,7 @@ class AgentRun(BaseModel):
     total_tokens: int | None = Field(default=None, ge=0)
     cache_hit: bool = False
     model: str = ""
+    prompt_version: str = PROMPT_VERSION
     validation_errors: list[str] = Field(default_factory=list)
     hallucinated_technique_ids: list[str] = Field(default_factory=list)
     used_rag: bool = True
@@ -132,10 +133,11 @@ def build_triage_graph(
         tool_calls: list[dict[str, Any]] = []
         tool_failures: list[str] = []
 
-        # 1. Related events in SQLite
+        # 1. Related events in SQLite (strictly earlier alerts from the same dataset)
         rel = related_events_fn(
             alert.src_ip,
             alert.timestamp,
+            source_dataset=alert.source_dataset,
             exclude_alert_id=alert.id,
             db_path=events_db_path if events_db_path is not None else settings.events_db_path,
         )
@@ -378,6 +380,7 @@ def run_agent(
         total_tokens=final_state["total_tokens"],
         cache_hit=all_cached,
         model=final_state["resolved_model"],
+        prompt_version=PROMPT_VERSION,
         validation_errors=final_state["validation_errors"],
         hallucinated_technique_ids=final_state["hallucinated_technique_ids"],
         used_rag=use_rag,

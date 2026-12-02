@@ -117,3 +117,22 @@
   - `data/labelled/dev.jsonl` still has 0 `loghub` records until `scripts/label_helper.py` is run manually.
 - **Open questions:**
   - None.
+
+## Phase 5B Follow-Up: Prompt Audit, Scoped Related Events, Timeout & Prompt Versioning
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `src/soc_agent/config.py`, `.env.example`, `.env`, and `src/soc_agent/agent/llm.py`: added configurable `LLM_TIMEOUT_S` (default `60.0`, `_float_env` validation) wired into `Settings.llm_timeout_s` and `LLMClient.timeout_seconds`.
+  - Updated `src/soc_agent/agent/prompts.py`, `src/soc_agent/agent/__init__.py`, `src/soc_agent/agent/llm.py`, and `src/soc_agent/agent/graph.py`: added `PROMPT_VERSION = "v1.0"`, included it in `DiskLLMCache.make_key(...)` / `get` / `put`, and added `prompt_version` to every `AgentRun`.
+  - Updated `src/soc_agent/tools/related_events.py`, `src/soc_agent/agent/graph.py`, and `src/soc_agent/agent/run.py`: added `source_dataset` filtering and strict `ts < ref_utc` enforcement (when `lookahead_minutes <= 0`) in `query_related_events`, wired `source_dataset=alert.source_dataset` in `enrich`, and made `run_batch(..., use_tools=True)` index unwrapped `Alert` metadata/features into `events_db_path` (no gold labels).
+  - Expanded `tests/test_prompts.py`, `tests/test_tools.py`, `tests/test_llm.py`, and `tests/test_agent.py` (exhaustive `dev.jsonl` prompt leakage check across all 203 records, dataset-scoped & strictly-earlier `related_events`, `LLM_TIMEOUT_S`, and `PROMPT_VERSION` cache/trace checks).
+- **What was tested:**
+  - `python -m pytest -v`: 100 passed (no network calls, `test.jsonl` untouched).
+  - Rendered and audited full `(system, user)` prompts for a `cicids2017` (`a0dfd6cc90901b8e39879b1a`) and `synthetic` (`3f0a5c59935573f8707edcfa`) dev alert; confirmed `scenario_tag`, `source_file`, `flow_label_counts`, `attack_flow_ratio`, and all label-derived fields are absent.
+  - 10-alert `dev.jsonl` smoke test with `gemini-3.5-flash-lite` (5 `cicids2017` + 5 `synthetic`, including 5 benign / 3 synthetic benign look-alikes): 8/10 verdict accuracy, 8/10 parent-normalized technique accuracy (6/10 exact; `T1110` predicted as `T1110.001`), 0 retries, `related_events` returned `"ok"` on 3 alerts with earlier same-dataset same-IP history, latency 1,266–7,390 ms.
+- **Known weaknesses:**
+  - `synthetic_benign_admin_subnet_scan` (`d92a23cfde`) was flagged as `true_positive` (`T1046`) because internal admin IP `10.10.x.x` scanning multiple ports looks identical to a port scan once `scenario_tag` is stripped.
+  - Low-volume `cicids2017` `PortScan` ramp-up window (`98c73a4421`) was still missed as `false_positive`.
+  - `data/labelled/dev.jsonl` still has 0 `loghub` records until `scripts/label_helper.py` is run manually.
+- **Open questions:**
+  - None.

@@ -126,3 +126,15 @@
 - **Decision:** Allow `run_agent` and `load_alerts_jsonl` to accept either `Alert` or `LabelledAlert` and immediately unwrap `.alert` before entering the LangGraph state.
 - **Alternatives:** Requiring callers to manually unwrap `dev.jsonl` records before invoking the agent or batch CLI.
 - **Why:** Keeps `python -m soc_agent.agent.run --input data/labelled/dev.jsonl ...` ergonomic while ensuring gold-label fields never enter `AgentState` or prompts.
+
+## Phase 5B Follow-Up
+
+### 24. Same-dataset, strictly-earlier `related_events` and batch metadata seeding
+- **Decision:** Added `source_dataset` filtering and strict `ts < ref_utc` enforcement (when `lookahead_minutes <= 0`) in `query_related_events`, passed `source_dataset=alert.source_dataset` from `graph.py`, and made `run_batch(..., use_tools=True)` call `upsert_alert_events` with unwrapped `Alert` records (metadata/features only, no gold labels).
+- **Alternatives:** Relying on an externally pre-populated SQLite DB or allowing `ts <= ref_utc` across all datasets.
+- **Why:** Prevents cross-dataset contamination (e.g., `synthetic` leaking into `cicids2017`), excludes same-timestamp/future alerts by construction, and ensures `related_events` is populated during batch runs without storing any gold labels.
+
+### 25. `PROMPT_VERSION` in `DiskLLMCache` keys and `AgentRun`, plus `LLM_TIMEOUT_S` in `.env`
+- **Decision:** Defined `PROMPT_VERSION = "v1.0"` in `src/soc_agent/agent/prompts.py`, included it in `DiskLLMCache.make_key(...)` and `AgentRun.prompt_version`, and added `LLM_TIMEOUT_S` (default `60.0`) to `Settings` and `LLMClient`.
+- **Alternatives:** Keying the cache only by `(model, system, user)` and hardcoding `timeout_seconds=60.0`.
+- **Why:** Including `PROMPT_VERSION` invalidates stale cache entries cleanly on prompt revisions and records exact prompt provenance per `AgentRun`; `LLM_TIMEOUT_S` lets slow/free-tier endpoints be tuned via `.env`.

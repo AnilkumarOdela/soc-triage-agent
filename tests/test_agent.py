@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
 from soc_agent.agent.graph import AgentRun, run_agent
 from soc_agent.agent.llm import FakeLLM, LLMError
+from soc_agent.agent.prompts import PROMPT_VERSION
 from soc_agent.agent.run import main as run_cli_main
 from soc_agent.agent.run import run_batch
 from soc_agent.config import Settings
@@ -156,6 +157,7 @@ def test_agent_valid_output_with_rag_and_tools(tmp_path: Path) -> None:
     assert run.fallback_used is False
     assert run.validation_errors == []
     assert run.hallucinated_technique_ids == []
+    assert run.prompt_version == PROMPT_VERSION
     assert run.total_tokens is not None and run.total_tokens > 0
     assert "flow_label_counts" not in fake.calls[0]["user"]
 
@@ -421,4 +423,68 @@ def test_batch_runner_cli_resumes_and_preserves_progress_on_quota_error(
     assert len(lines) == 4
     parsed_runs = [AgentRun.model_validate_json(line) for line in lines]
     assert [r.alert_id for r in parsed_runs] == ["a-0", "a-1", "a-2", "a-3"]
+    assert all(r.prompt_version == PROMPT_VERSION for r in parsed_runs)
     assert len(fake_resume.calls) == 2
+
+
+def test_run_batch_populates_related_events_from_earlier_same_dataset_alerts(tmp_path: Path) -> None:
+    t0 = datetime(2026, 1, 10, 9, 0, 0, tzinfo=timezone.utc)
+    a_syn_1 = _make_alert("syn-1", src_ip="203.0.113.42").model_copy(update={"timestamp": t0})
+    a_cicids = _make_alert("cicids-1", src_ip="203.0.113.42").model_copy(
+        update={"timestamp": t0 + timedelta(minutes=2), "source_dataset": "cicids2017"}
+    )
+    a_syn_2 = _make_alert("syn-2", src_ip="203.0.113.42").model_copy(
+        update={"timestamp": t0 + timedelta(minutes=5)}
+    )
+    a_syn_3 = _make_alert("syn-3", src_ip="203.0.113.42").model_copy(
+        update={"timestamp": t0 + timedelta(minutes=8)}
+    )
+
+    in_path = tmp_path / "batch.jsonl"
+    out_path = tmp_path / "out.jsonl"
+    db_path = tmp_path / "events.sqlite3"
+    in_path.write_text(
+        "\n".join(a.model_dump_json() for a in (a_syn_1, a_cicids, a_syn_2, a_syn_3)) + "\n",
+        encoding="utf-8",
+    )
+
+    fake = FakeLLM(lambda s, u, m: _valid_json(json.loads(u.split("<DATA>\n", 1)[1].split("\nRELATED_EVENTS_IN_WINDOW:", 1)[0])["id"]))
+    summary = run_batch(
+        input_path=in_path,
+        out_path=out_path,
+        use_rag=False,
+        use_tools=True,
+        llm=fake,
+        valid_attack_ids={"T1110"},
+        settings=Settings(
+            confidence_threshold=0.60,
+            llm_cache_dir=tmp_path / "cache",
+            events_db_path=db_path,
+            ip_blocklist_path=tmp_path / "missing_blocklist.txt",
+        ),
+        events_db_path=db_path,
+        show_progress=False,
+    )
+    assert summary.processed == 4
+
+    runs = [AgentRun.model_validate_json(line) for line in out_path.read_text(encoding="utf-8").splitlines()]
+    rel_by_id = {
+        r.alert_id: next(c for c in r.tool_calls if c["tool"] == "related_events")
+        for r in runs
+    }
+    # First synthetic alert has 0 earlier events
+    assert rel_by_id["syn-1"]["status"] == "empty"
+    assert rel_by_id["syn-1"]["total_count"] == 0
+    # CICIDS alert at +2m must NOT see synthetic syn-1
+    assert rel_by_id["cicids-1"]["status"] == "empty"
+    # syn-2 at +5m sees only syn-1 (not cicids-1, not itself, not future syn-3)
+    assert rel_by_id["syn-2"]["status"] == "ok"
+    assert rel_by_id["syn-2"]["total_count"] == 1
+    # syn-3 at +8m sees syn-1 and syn-2 (total_count == 2)
+    assert rel_by_id["syn-3"]["status"] == "ok"
+    assert rel_by_id["syn-3"]["total_count"] == 2
+    # Prompt for syn-2 mentions syn-1 inside RELATED_EVENTS_IN_WINDOW, never cicids-1 or syn-3
+    syn2_prompt = fake.calls[2]["user"]
+    assert "syn-1" in syn2_prompt
+    assert "cicids-1" not in syn2_prompt
+    assert "syn-3" not in syn2_prompt

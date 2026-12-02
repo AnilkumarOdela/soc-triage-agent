@@ -21,6 +21,7 @@ from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 from pydantic import BaseModel, Field
 
+from soc_agent.agent.prompts import PROMPT_VERSION
 from soc_agent.config import Settings, get_settings
 
 
@@ -90,24 +91,42 @@ class RateLimiter:
 
 
 class DiskLLMCache:
-    """JSON disk cache keyed by ``(model, sha256(system, user))``."""
+    """JSON disk cache keyed by ``(prompt_version, model, sha256(system, user))``."""
 
     def __init__(self, cache_dir: Path | str) -> None:
         self.cache_dir = Path(cache_dir)
 
     @staticmethod
-    def make_key(model: str, system: str, user: str) -> str:
-        """Compute deterministic SHA-256 key over model, system prompt, and user prompt."""
+    def make_key(
+        model: str,
+        system: str,
+        user: str,
+        *,
+        prompt_version: str = PROMPT_VERSION,
+    ) -> str:
+        """Compute deterministic SHA-256 key over prompt version, model, system, and user prompt."""
         payload = json.dumps(
-            {"model": model, "system": system, "user": user},
+            {
+                "prompt_version": prompt_version,
+                "model": model,
+                "system": system,
+                "user": user,
+            },
             sort_keys=True,
             ensure_ascii=False,
         )
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
-    def get(self, model: str, system: str, user: str) -> LLMResponse | None:
+    def get(
+        self,
+        model: str,
+        system: str,
+        user: str,
+        *,
+        prompt_version: str = PROMPT_VERSION,
+    ) -> LLMResponse | None:
         """Return cached ``LLMResponse`` with ``cache_hit=True`` if present, else ``None``."""
-        key = self.make_key(model, system, user)
+        key = self.make_key(model, system, user, prompt_version=prompt_version)
         path = self.cache_dir / f"{key}.json"
         if not path.exists():
             return None
@@ -118,10 +137,18 @@ class DiskLLMCache:
         except Exception:
             return None
 
-    def put(self, model: str, system: str, user: str, response: LLMResponse) -> Path:
-        """Persist ``response`` to disk under the deterministic key for ``(model, system, user)``."""
+    def put(
+        self,
+        model: str,
+        system: str,
+        user: str,
+        response: LLMResponse,
+        *,
+        prompt_version: str = PROMPT_VERSION,
+    ) -> Path:
+        """Persist ``response`` to disk under the deterministic key for ``(prompt_version, model, system, user)``."""
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        key = self.make_key(model, system, user)
+        key = self.make_key(model, system, user, prompt_version=prompt_version)
         path = self.cache_dir / f"{key}.json"
         data = response.model_copy(update={"cache_hit": False}).model_dump(mode="json")
         tmp_path = path.with_suffix(".json.tmp")
@@ -174,7 +201,8 @@ class LLMClient:
         rpm: int | None = None,
         max_retries: int | None = None,
         base_backoff_seconds: float = 1.0,
-        timeout_seconds: float = 60.0,
+        timeout_seconds: float | None = None,
+        prompt_version: str = PROMPT_VERSION,
         gemini_client: Any | None = None,
         http_client: httpx.Client | None = None,
         time_fn: Callable[[], float] = time.monotonic,
@@ -199,7 +227,9 @@ class LLMClient:
         )
         self.max_retries = self.settings.llm_max_retries if max_retries is None else max(0, max_retries)
         self.base_backoff_seconds = max(0.0, base_backoff_seconds)
-        self.timeout_seconds = timeout_seconds
+        resolved_timeout = self.settings.llm_timeout_s if timeout_seconds is None else float(timeout_seconds)
+        self.timeout_seconds = max(1.0, resolved_timeout)
+        self.prompt_version = prompt_version
         self._gemini_client = gemini_client
         self._http_client = http_client
         self._time_fn = time_fn
@@ -307,7 +337,12 @@ class LLMClient:
         started = self._time_fn()
 
         if self.cache is not None:
-            cached = self.cache.get(resolved_model, system, user)
+            cached = self.cache.get(
+                resolved_model,
+                system,
+                user,
+                prompt_version=self.prompt_version,
+            )
             if cached is not None:
                 elapsed_ms = max(0.0, (self._time_fn() - started) * 1000.0)
                 return cached.model_copy(update={"cache_hit": True, "latency_ms": round(elapsed_ms, 3)})
@@ -329,7 +364,13 @@ class LLMClient:
                     cache_hit=False,
                 )
                 if self.cache is not None:
-                    self.cache.put(resolved_model, system, user, result)
+                    self.cache.put(
+                        resolved_model,
+                        system,
+                        user,
+                        result,
+                        prompt_version=self.prompt_version,
+                    )
                 return result
             except LLMError:
                 raise

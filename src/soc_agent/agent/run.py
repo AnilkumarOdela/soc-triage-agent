@@ -23,6 +23,7 @@ from soc_agent.agent.llm import LLMClientProtocol, LLMError, create_llm_client
 from soc_agent.config import Settings, get_settings
 from soc_agent.kb.retriever import AttackRetriever, attack_ids
 from soc_agent.schemas import Alert, LabelledAlert
+from soc_agent.tools.related_events import upsert_alert_events
 
 
 class BatchSummary(BaseModel):
@@ -97,6 +98,7 @@ def run_batch(
     retriever: AttackRetriever | None = None,
     valid_attack_ids: set[str] | None = None,
     settings: Settings | None = None,
+    events_db_path: Path | str | None = None,
     show_progress: bool = True,
 ) -> BatchSummary:
     """
@@ -105,8 +107,18 @@ def run_batch(
     """
     resolved_settings = settings or get_settings()
     resolved_llm = llm or create_llm_client(backend=backend, settings=resolved_settings)
-    alerts = load_alerts_jsonl(input_path, limit=limit)
+    all_alerts = load_alerts_jsonl(input_path)
+    alerts = all_alerts[:limit] if limit is not None else all_alerts
     done_ids = load_completed_alert_ids(out_path)
+
+    resolved_events_db = (
+        Path(events_db_path) if events_db_path is not None else resolved_settings.events_db_path
+    )
+    if use_tools and all_alerts:
+        # Index unwrapped Alert metadata/features only (no gold labels);
+        # query_related_events strictly restricts lookups to ts < alert.timestamp
+        # within the same source_dataset.
+        upsert_alert_events(resolved_events_db, all_alerts)
 
     pending = [a for a in alerts if a.id not in done_ids]
     skipped = len(alerts) - len(pending)
@@ -157,6 +169,7 @@ def run_batch(
                     retriever=resolved_retriever,
                     valid_attack_ids=resolved_ids,
                     settings=resolved_settings,
+                    events_db_path=resolved_events_db,
                 )
             except LLMError as exc:
                 stopped_early = True

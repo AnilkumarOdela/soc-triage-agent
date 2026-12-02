@@ -13,6 +13,7 @@ from soc_agent.agent.llm import (
 )
 from soc_agent.agent.prompts import (
     FORBIDDEN_LEAKAGE_KEYS,
+    PROMPT_VERSION,
     build_system_prompt,
     build_triage_prompts,
     build_user_prompt,
@@ -34,6 +35,7 @@ __all__ = [
     "LLMClientProtocol",
     "LLMError",
     "LLMResponse",
+    "PROMPT_VERSION",
     "RateLimiter",
     "ValidationOutcome",
     "build_fallback_report",

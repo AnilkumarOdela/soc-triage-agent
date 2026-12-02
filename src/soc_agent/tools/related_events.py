@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from soc_agent.config import get_settings
-from soc_agent.schemas import Alert
+from soc_agent.schemas import Alert, SourceDataset
 
 _CTRL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
 
@@ -89,6 +89,9 @@ def init_events_db(db_path: Path | str) -> Path:
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_alerts_src_ip_ts ON alerts (src_ip, timestamp)"
         )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_alerts_src_ip_ds_ts ON alerts (src_ip, source_dataset, timestamp)"
+        )
         conn.commit()
     return path
 
@@ -129,6 +132,7 @@ def query_related_events(
     src_ip: str,
     reference_time: datetime,
     *,
+    source_dataset: SourceDataset | str | None = None,
     window_minutes: int = 30,
     lookahead_minutes: int = 0,
     exclude_alert_id: str | None = None,
@@ -137,11 +141,13 @@ def query_related_events(
     timeout_seconds: float = 2.0,
 ) -> RelatedEventsResult:
     """
-    Query SQLite for other alerts/events from ``src_ip`` within ``[t - window_minutes, t + lookahead_minutes]``.
+    Query SQLite for earlier alerts/events from ``src_ip`` (optionally scoped to
+    ``source_dataset``) within ``[t - window_minutes, t)`` when ``lookahead_minutes <= 0``.
 
     Degrades gracefully to ``status="unavailable"`` on missing DB or SQLite timeout/errors.
     """
     safe_ip = _clean_field(src_ip, max_len=64) or ""
+    safe_dataset = _clean_field(str(source_dataset), max_len=32) if source_dataset is not None else None
     effective_window = max(1, int(window_minutes))
     resolved_db = Path(db_path) if db_path is not None else get_settings().events_db_path
 
@@ -163,21 +169,33 @@ def query_related_events(
 
     ref_utc = _ensure_utc(reference_time)
     start_utc = ref_utc - timedelta(minutes=effective_window)
-    end_utc = ref_utc + timedelta(minutes=max(0, int(lookahead_minutes)))
+    effective_lookahead = max(0, int(lookahead_minutes))
+    end_utc = ref_utc + timedelta(minutes=effective_lookahead)
 
     try:
         conn = sqlite3.connect(str(resolved_db), timeout=timeout_seconds)
         try:
             conn.row_factory = sqlite3.Row
-            rows = conn.execute(
-                """
-                SELECT id, timestamp, source, event_type, host, user
-                FROM alerts
-                WHERE src_ip = ?
-                ORDER BY timestamp DESC
-                """,
-                (safe_ip,),
-            ).fetchall()
+            if safe_dataset:
+                rows = conn.execute(
+                    """
+                    SELECT id, timestamp, source, event_type, host, user
+                    FROM alerts
+                    WHERE src_ip = ? AND source_dataset = ?
+                    ORDER BY timestamp DESC
+                    """,
+                    (safe_ip, safe_dataset),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT id, timestamp, source, event_type, host, user
+                    FROM alerts
+                    WHERE src_ip = ?
+                    ORDER BY timestamp DESC
+                    """,
+                    (safe_ip,),
+                ).fetchall()
         finally:
             conn.close()
     except sqlite3.Error as exc:
@@ -194,7 +212,12 @@ def query_related_events(
         if exclude_alert_id and row_id == exclude_alert_id:
             continue
         ts = _parse_iso_utc(str(row["timestamp"]))
-        if ts is None or ts < start_utc or ts > end_utc:
+        if ts is None or ts < start_utc:
+            continue
+        if effective_lookahead == 0:
+            if ts >= ref_utc:
+                continue
+        elif ts > end_utc:
             continue
         matched.append(
             RelatedEventSummary(

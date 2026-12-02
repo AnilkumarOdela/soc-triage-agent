@@ -21,6 +21,7 @@ MAX_HOST_LEN = 64
 MAX_RAW_LEN = 1000
 MAX_RAW_LINES = 20
 MAX_TOP_USERNAMES = 10
+PROMPT_VERSION = "v1.0"
 
 # Gold-label and dataset-leakage keys that MUST NEVER appear in LLM prompts.
 FORBIDDEN_LEAKAGE_KEYS: frozenset[str] = frozenset(

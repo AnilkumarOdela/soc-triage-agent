@@ -22,6 +22,7 @@ def _make_alert(
     ts: datetime,
     *,
     src_ip: str = "203.0.113.42",
+    source_dataset: str = "synthetic",
     user: str | None = "root",
     host: str = "bastion-01",
     event_type: str = "ssh_failed_login_burst",
@@ -30,7 +31,7 @@ def _make_alert(
         id=alert_id,
         timestamp=ts,
         source="auth_log",
-        source_dataset="synthetic",
+        source_dataset=source_dataset,  # type: ignore[arg-type]
         host=host,
         src_ip=src_ip,
         dst_ip=None,
@@ -84,6 +85,45 @@ def test_related_events_queries_window_and_degrades_gracefully(tmp_path: Path, m
     locked_res = query_related_events("203.0.113.42", t0, db_path=db_path)
     assert locked_res.status == "unavailable"
     assert "locked" in (locked_res.error or "")
+
+
+def test_related_events_strictly_earlier_and_same_dataset(tmp_path: Path) -> None:
+    db_path = tmp_path / "events_scoped.sqlite3"
+    t0 = datetime(2026, 1, 10, 12, 0, 0, tzinfo=timezone.utc)
+
+    alerts = [
+        _make_alert("syn-earlier", t0 - timedelta(minutes=10), source_dataset="synthetic"),
+        _make_alert("syn-same-ts", t0, source_dataset="synthetic"),
+        _make_alert("syn-future", t0 + timedelta(minutes=5), source_dataset="synthetic"),
+        _make_alert("cicids-earlier", t0 - timedelta(minutes=8), source_dataset="cicids2017"),
+        _make_alert("loghub-earlier", t0 - timedelta(minutes=6), source_dataset="loghub"),
+    ]
+    assert upsert_alert_events(db_path, alerts) == 5
+
+    # Verify table schema stores metadata/features only, never gold label columns
+    with sqlite3.connect(str(db_path)) as conn:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(alerts)").fetchall()}
+    assert not (cols & {"verdict", "attack_class", "mitre_technique_id", "raw", "flow_label_counts"})
+
+    syn_res = query_related_events(
+        "203.0.113.42",
+        t0,
+        source_dataset="synthetic",
+        window_minutes=30,
+        db_path=db_path,
+    )
+    assert syn_res.status == "ok"
+    assert [e.alert_id for e in syn_res.events] == ["syn-earlier"]
+
+    cicids_res = query_related_events(
+        "203.0.113.42",
+        t0,
+        source_dataset="cicids2017",
+        window_minutes=30,
+        db_path=db_path,
+    )
+    assert cicids_res.status == "ok"
+    assert [e.alert_id for e in cicids_res.events] == ["cicids-earlier"]
 
 
 def test_ip_reputation_static_blocklist_and_cache(tmp_path: Path) -> None:

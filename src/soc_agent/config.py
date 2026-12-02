@@ -31,6 +31,19 @@ def _int_env(name: str, default: int, *, minimum: int = 0) -> int:
         return default
 
 
+def _float_env(name: str, default: float, *, minimum: float = 0.0) -> float:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    if value <= minimum:
+        return default
+    return value
+
+
 class Settings(BaseModel):
     """Runtime settings for the SOC Alert-Triage Agent."""
 
@@ -43,6 +56,7 @@ class Settings(BaseModel):
     llm_cache_dir: Path = Field(default=Path("./data/llm_cache"))
     llm_rpm: int = Field(default=15, ge=0)
     llm_max_retries: int = Field(default=3, ge=0)
+    llm_timeout_s: float = Field(default=60.0, gt=0.0)
 
     abuseipdb_api_key: str | None = Field(default=None)
     ip_blocklist_path: Path = Field(default=Path("./data/blocklist.txt"))
@@ -91,6 +105,7 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
         llm_cache_dir=Path(_optional_env("LLM_CACHE_DIR") or "./data/llm_cache"),
         llm_rpm=_int_env("LLM_RPM", 15, minimum=0),
         llm_max_retries=_int_env("LLM_MAX_RETRIES", 3, minimum=0),
+        llm_timeout_s=_float_env("LLM_TIMEOUT_S", 60.0, minimum=0.0),
         abuseipdb_api_key=_optional_env("ABUSEIPDB_API_KEY"),
         ip_blocklist_path=Path(_optional_env("IP_BLOCKLIST_PATH") or "./data/blocklist.txt"),
         events_db_path=Path(_optional_env("EVENTS_DB_PATH") or "./data/soc_events.sqlite3"),
