@@ -53,3 +53,20 @@
 - **Decision:** `scripts/label_helper.py` flushes and fsyncs each human label immediately after entry, skips already-labelled `alert.id`s on resume, and provides `--build-splits` for a deterministic seeded ~60/40 stratified split by `(source_dataset, verdict, attack_class)` while refusing to overwrite a non-empty `test.jsonl` unless `--force-rebuild-test` is explicitly passed.
 - **Alternatives:** Batching labels in memory until exit, or silently regenerating `test.jsonl` on every run.
 - **Why:** Per-item fsync guarantees zero lost work if the student stops mid-session, and the overwrite guard protects the locked test split from accidental mutation.
+
+## Phase 3: Knowledge Base (MITRE ATT&CK + ChromaDB)
+
+### 11. Support both STIX v18+ detection strategies (`detects`) and legacy `x_mitre_detection`
+- **Decision:** `stix_loader.py` extracts detection text from both `x_mitre_detection` (legacy) and `detects` relationships linked to `x-mitre-detection-strategy` and `x-mitre-analytic` objects (STIX v18+), while skipping revoked and deprecated objects.
+- **Alternatives:** Reading only `x_mitre_detection`.
+- **Why:** The current `mitre-attack/attack-stix-data` Enterprise bundle has 0 active techniques with `x_mitre_detection` populated and stores all 706 detection definitions in `x-mitre-detection-strategy` + `x-mitre-analytic` objects.
+
+### 12. Truncated embedding document layout and local-cache-first `sentence-transformers`
+- **Decision:** `TechniqueChunk.to_document_text()` puts `id`, `name`, `tactics`, and bounded `description`/`detection`/`mitigations` sections (900/700/500 chars) first, and `SentenceTransformerEmbedder` tries `local_files_only=True` before falling back to network download.
+- **Alternatives:** Embedding untruncated 4,000+ character descriptions or allowing HuggingFace Hub network checks on every load.
+- **Why:** `all-MiniLM-L6-v2` truncates past ~256 tokens, so putting detection and mitigations after huge descriptions would drop them; local-cache-first avoids HuggingFace network retries in offline tests and restricted networks.
+
+### 13. Lightweight JSON ID cache for `attack_ids()` and feature-only `build_query(alert)`
+- **Decision:** Persist active technique IDs to `data/kb/attack_ids.json` during indexing (with direct STIX fallback) so `attack_ids()` never imports `sentence-transformers` or ChromaDB, and build retrieval queries strictly from `source`, `event_type`, and non-PII numeric/port/protocol features.
+- **Alternatives:** Querying ChromaDB `collection.get()` for IDs, or passing `alert.raw` / `top_usernames` into the semantic query.
+- **Why:** Validating LLM-proposed technique IDs in Phase 5 must be fast and model-free, and excluding `raw`, `user`, `host`, and CICIDS label columns prevents prompt-injection strings or ground-truth leakage from influencing retrieval.

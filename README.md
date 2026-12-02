@@ -14,8 +14,19 @@ python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -e ".[dev]"
 cp .env.example .env          # fill in your keys
+python scripts/build_kb.py    # build the local MITRE ATT&CK ChromaDB index
 pytest
 ```
+
+## Knowledge base (MITRE ATT&CK)
+
+Build (or rebuild) the local ChromaDB knowledge base in one command:
+
+```bash
+python scripts/build_kb.py
+```
+
+If `data/kb/enterprise-attack.json` is missing (or when `--download` is passed), the script downloads the Enterprise ATT&CK STIX bundle from `mitre-attack/attack-stix-data`, keeps only active techniques and sub-techniques (skipping revoked/deprecated), embeds each technique (`id`, `name`, `description`, `detection`, `mitigations`) with `EMBEDDING_MODEL` (default `all-MiniLM-L6-v2`), and stores the index in `CHROMA_PERSIST_DIR` (`./chroma_db`, git-ignored) plus an active-ID cache at `data/kb/attack_ids.json`.
 
 ## Project layout
 

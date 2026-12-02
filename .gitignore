@@ -3,6 +3,8 @@
 data/raw/*
 data/raw/*.log
 !data/raw/.gitkeep
+data/kb/*
+!data/kb/.gitkeep
 /alerts.jsonl
 /real_alerts.jsonl
 

@@ -38,3 +38,24 @@
   - All CICIDS2017 attack flows (`SSH-Patator`, `PortScan`) originate from a single lab attacker IP (`172.16.0.1`), which models and baselines could overfit to if `src_ip` is used as a feature.
 - **Open questions:**
   - None (student should label `data/labelled/loghub_unlabelled.jsonl` using `scripts/label_helper.py` before running Phase 4/7 real-LogHub evaluations).
+
+## Phase 3: Knowledge Base (MITRE ATT&CK + ChromaDB)
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `pyproject.toml` (added `sentence-transformers>=2.7`, `requests>=2.31`), `.gitignore` (ignored `data/kb/*` except `.gitkeep`), and `.env.example` (`EMBEDDING_MODEL`, `CHROMA_COLLECTION`, `KB_STIX_PATH`, `KB_IDS_CACHE_PATH`).
+  - Created `src/soc_agent/config.py`: `.env`-backed `Settings` and `get_settings()`.
+  - Downloaded MITRE ATT&CK Enterprise STIX bundle (`mitre-attack/attack-stix-data`, 55.3 MB) into `data/kb/enterprise-attack.json` and extracted `tests/fixtures/attack_subset.json` (20 active techniques including `T1110`, `T1046`, `T1068`, `T1071`, plus 1 revoked `T1066` and 1 deprecated `T1153`).
+  - Created `src/soc_agent/kb/stix_loader.py`: `TechniqueChunk` model parsing active techniques and sub-techniques (skipping revoked/deprecated), supporting both STIX v18+ `x-mitre-detection-strategy`/`x-mitre-analytic` (`detects`) and legacy `x_mitre_detection`, plus active `course-of-action` mitigations (`mitigates`).
+  - Created `src/soc_agent/kb/indexer.py` and `scripts/build_kb.py`: embeds all 706 active techniques with `all-MiniLM-L6-v2` (local-cache-first offline loading) into `chroma_db/` and writes `data/kb/attack_ids.json`.
+  - Created `src/soc_agent/kb/retriever.py` (and `src/soc_agent/kb/__init__.py`): sanitized `build_query(alert)` using only `source`, `event_type`, and safe numeric/boolean/port/protocol features (never `raw`, `user`, `host`, `top_usernames`, or CICIDS label fields), `retrieve(alert, k)`, and `attack_ids()` (loads without the embedding model).
+  - Updated `README.md` with the one-command `python scripts/build_kb.py` instructions.
+- **What was tested:**
+  - `pytest -v`: 68 passed (61 prior + 7 new tests in `tests/test_kb.py`), plus `tests/test_kb.py` verified in fixture-fallback mode.
+  - Built real index (`python scripts/build_kb.py`): 706 active techniques indexed; verified `T1110` in top 3 for failed-SSH-burst alerts and `T1046` in top 3 for port-scan alerts.
+- **Known weaknesses:**
+  - `all-MiniLM-L6-v2` has a 256-token context window, so long technique descriptions and detections must be truncated when embedding (`to_document_text`).
+  - Query construction relies on hand-crafted feature-to-phrase mappings for auth-log and netflow alerts; new alert sources (e.g., Suricata HTTP/DNS rules) will use the generic fallback query until tailored.
+  - Low-volume ramp-up CICIDS2017 `PortScan` windows (e.g., 5 flows on port 80) do not trigger port-scan query cues and fall back to generic flow descriptions.
+- **Open questions:**
+  - None.
