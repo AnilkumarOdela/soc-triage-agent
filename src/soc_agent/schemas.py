@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field, field_validator
 
 AlertSource = Literal["auth_log", "suricata", "zeek", "netflow"]
 
+SourceDataset = Literal["loghub", "cicids2017", "synthetic"]
+
 Verdict = Literal["true_positive", "false_positive", "needs_review"]
 
 Severity = Literal["low", "medium", "high", "critical"]
@@ -49,10 +51,17 @@ class Alert(BaseModel):
     id: str = Field(..., description="Unique alert identifier (UUID or source ID).")
     timestamp: datetime = Field(..., description="Event timestamp (UTC recommended).")
     source: AlertSource = Field(..., description="Origin log / sensor type.")
+    source_dataset: SourceDataset = Field(
+        ...,
+        description="Origin dataset tag ('loghub', 'cicids2017', or 'synthetic').",
+    )
     host: str = Field(..., description="Hostname or FQDN of the asset involved.")
     src_ip: str = Field(..., description="Source IP address.")
-    dst_ip: str = Field(..., description="Destination IP address.")
-    user: str = Field(..., description="Username associated with the event (may be empty string).")
+    dst_ip: str | None = Field(default=None, description="Destination IP address, if available.")
+    user: str | None = Field(
+        default=None,
+        description="Username associated with the event, if available.",
+    )
     event_type: str = Field(..., description="Short event category, e.g. 'failed_login'.")
     raw: str = Field(..., description="Original raw log line or JSON string.")
     features: dict[str, Any] = Field(

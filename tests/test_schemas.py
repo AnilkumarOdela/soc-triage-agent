@@ -26,6 +26,7 @@ def valid_alert_data() -> dict:
         "id": "alert-001",
         "timestamp": "2024-06-01T12:00:00Z",
         "source": "suricata",
+        "source_dataset": "synthetic",
         "host": "web-prod-01.example.com",
         "src_ip": "192.168.1.50",
         "dst_ip": "10.0.0.5",
@@ -107,6 +108,42 @@ def test_invalid_alert_source_raises() -> None:
         Alert(**data)
     errors = exc_info.value.errors()
     assert any(e["loc"] == ("source",) for e in errors)
+
+
+def test_invalid_source_dataset_raises() -> None:
+    data = valid_alert_data()
+    data["source_dataset"] = "unknown_dataset"
+    with pytest.raises(ValidationError) as exc_info:
+        Alert(**data)
+    errors = exc_info.value.errors()
+    assert any(e["loc"] == ("source_dataset",) for e in errors)
+
+
+def test_missing_source_dataset_raises() -> None:
+    data = valid_alert_data()
+    del data["source_dataset"]
+    with pytest.raises(ValidationError) as exc_info:
+        Alert(**data)
+    errors = exc_info.value.errors()
+    assert any(e["loc"] == ("source_dataset",) for e in errors)
+
+
+def test_alert_optional_dst_ip_and_user_default_none() -> None:
+    data = valid_alert_data()
+    del data["dst_ip"]
+    del data["user"]
+    alert = Alert(**data)
+    assert alert.dst_ip is None
+    assert alert.user is None
+
+
+def test_alert_optional_dst_ip_and_user_explicit_none() -> None:
+    data = valid_alert_data()
+    data["dst_ip"] = None
+    data["user"] = None
+    alert = Alert(**data)
+    assert alert.dst_ip is None
+    assert alert.user is None
 
 
 # ── Invalid verdict ───────────────────────────────────────────────────────────
