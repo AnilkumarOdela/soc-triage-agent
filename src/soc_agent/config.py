@@ -20,6 +20,8 @@ class Settings(BaseModel):
     embedding_model: str = Field(default="all-MiniLM-L6-v2")
     kb_stix_path: Path = Field(default=Path("./data/kb/enterprise-attack.json"))
     kb_ids_cache_path: Path = Field(default=Path("./data/kb/attack_ids.json"))
+    baselines_dir: Path = Field(default=Path("./models/baselines"))
+    confidence_threshold: float = Field(default=0.60, ge=0.0, le=1.0)
     api_host: str = Field(default="0.0.0.0")
     api_port: int = Field(default=8000)
     log_level: str = Field(default="INFO")
@@ -38,6 +40,13 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
     except ValueError:
         api_port = 8000
 
+    conf_raw = os.getenv("CONFIDENCE_THRESHOLD", "0.60").strip()
+    try:
+        confidence_threshold = float(conf_raw)
+    except ValueError:
+        confidence_threshold = 0.60
+    confidence_threshold = min(1.0, max(0.0, confidence_threshold))
+
     return Settings(
         chroma_persist_dir=Path(os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")),
         chroma_collection=os.getenv("CHROMA_COLLECTION", "mitre_attack").strip() or "mitre_attack",
@@ -45,6 +54,8 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
         or "all-MiniLM-L6-v2",
         kb_stix_path=Path(os.getenv("KB_STIX_PATH", "./data/kb/enterprise-attack.json")),
         kb_ids_cache_path=Path(os.getenv("KB_IDS_CACHE_PATH", "./data/kb/attack_ids.json")),
+        baselines_dir=Path(os.getenv("BASELINES_DIR", "./models/baselines")),
+        confidence_threshold=confidence_threshold,
         api_host=os.getenv("API_HOST", "0.0.0.0").strip() or "0.0.0.0",
         api_port=api_port,
         log_level=os.getenv("LOG_LEVEL", "INFO").strip() or "INFO",

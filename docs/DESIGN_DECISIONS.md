@@ -70,3 +70,20 @@
 - **Decision:** Persist active technique IDs to `data/kb/attack_ids.json` during indexing (with direct STIX fallback) so `attack_ids()` never imports `sentence-transformers` or ChromaDB, and build retrieval queries strictly from `source`, `event_type`, and non-PII numeric/port/protocol features.
 - **Alternatives:** Querying ChromaDB `collection.get()` for IDs, or passing `alert.raw` / `top_usernames` into the semantic query.
 - **Why:** Validating LLM-proposed technique IDs in Phase 5 must be fast and model-free, and excluding `raw`, `user`, `host`, and CICIDS label columns prevents prompt-injection strings or ground-truth leakage from influencing retrieval.
+
+## Phase 4: Baselines (Rules + Scikit-Learn)
+
+### 14. Optional `mitre_technique` on `TriageReport`
+- **Decision:** Changed `TriageReport.mitre_technique` from required `MitreTechnique` to `MitreTechnique | None = None`.
+- **Alternatives:** Keeping `mitre_technique` required and emitting a sentinel `MitreTechnique(id="NONE", name="Benign")` for false positives.
+- **Why:** Aligns `TriageReport` with `LabelledAlert.mitre_technique_id: str | None`, avoids polluting MITRE technique IDs with a fake `"NONE"` ID that does not exist in `attack_ids()`, and keeps Phase 5 schema + ATT&CK validation clean.
+
+### 15. Strict allowlist feature extraction with zero identifiers or label leakage
+- **Decision:** Both `RulesBaseline` and `MLBaseline` read only an explicit allowlist of numeric, boolean, and sensor/event-type features (`ALL_FEATURE_COLUMNS` in `src/soc_agent/baselines/features.py`) and strictly exclude `src_ip`, `dst_ip`, `host`, `user`, `raw`, `id`, `timestamp`, `source_dataset`, `flow_label_counts`, `attack_flow_ratio`, `source_file`, `scenario_tag`, `top_usernames`, `first_seen`, and `last_seen`.
+- **Alternatives:** Auto-vectorizing all keys in `Alert.features` or including `src_ip` / `host` / `source_file`.
+- **Why:** CICIDS2017 attacks originate from a single lab IP (`172.16.0.1`) and are separated by capture CSV (`source_file`), while `flow_label_counts`, `attack_flow_ratio`, and `scenario_tag` directly encode ground truth; an explicit allowlist prevents any shortcut or label leakage by construction.
+
+### 16. Joint `(verdict, mitre_technique_id)` classification and `LogisticRegression` vs `RandomForestClassifier` CV selection
+- **Decision:** Encode the ML target as `f"{verdict}|{mitre_technique_id or 'NONE'}"`, compare `LogisticRegression` (`C in {0.1, 1.0, 10.0}`) and `RandomForestClassifier` (`max_depth in {4, 8, None}`) via 5-fold `StratifiedKFold` CV macro-F1 on `data/labelled/dev.jsonl` only, and persist the winning pipeline (`LogisticRegression(C=1.0)`) via `joblib`.
+- **Alternatives:** Training two separate models (binary verdict + technique classifier) or picking a tree model unconditionally without comparing against a linear baseline.
+- **Why:** Joint classification produces calibrated probabilities for `(verdict, technique)` in one simple `scikit-learn` pipeline, and 5-fold CV on `dev.jsonl` keeps model selection disciplined and empirical while automatically adapting if new classes appear when LogHub labels are added.

@@ -1,0 +1,200 @@
+{
+  "dev_path": "data\\labelled\\dev.jsonl",
+  "dev_record_count": 203,
+  "dataset_counts": {
+    "cicids2017": 162,
+    "synthetic": 41
+  },
+  "loghub_present": false,
+  "n_splits": 5,
+  "rules_config": {
+    "auth_min_failed": 4,
+    "auth_min_invalid_users": 2,
+    "auth_min_unique_users": 3,
+    "auth_high_failed_after_success": 8,
+    "netflow_portscan_min_ports": 35,
+    "netflow_portscan_min_ports_per_ip": 3.0,
+    "netflow_portscan_min_flows": 20,
+    "netflow_ssh_min_flows": 20,
+    "netflow_ssh_max_dst_ips": 3,
+    "netflow_ssh_max_dst_ports": 5,
+    "netflow_ssh_min_packets_per_flow": 8.0,
+    "confidence_threshold": 0.6
+  },
+  "ml_selected_model": {
+    "family": "logistic_regression",
+    "label": "LogisticRegression(C=1.0)"
+  },
+  "ml_candidates_cv": [
+    {
+      "family": "logistic_regression",
+      "label": "LogisticRegression(C=0.1)",
+      "macro_f1": 0.958923,
+      "accuracy": 0.970443
+    },
+    {
+      "family": "logistic_regression",
+      "label": "LogisticRegression(C=1.0)",
+      "macro_f1": 0.960773,
+      "accuracy": 0.970443
+    },
+    {
+      "family": "logistic_regression",
+      "label": "LogisticRegression(C=10.0)",
+      "macro_f1": 0.960705,
+      "accuracy": 0.970443
+    },
+    {
+      "family": "random_forest",
+      "label": "RandomForestClassifier(max_depth=4)",
+      "macro_f1": 0.946886,
+      "accuracy": 0.965517
+    },
+    {
+      "family": "random_forest",
+      "label": "RandomForestClassifier(max_depth=8)",
+      "macro_f1": 0.952104,
+      "accuracy": 0.965517
+    },
+    {
+      "family": "random_forest",
+      "label": "RandomForestClassifier(max_depth=None)",
+      "macro_f1": 0.952104,
+      "accuracy": 0.965517
+    }
+  ],
+  "ml_top_features": [
+    {
+      "feature": "distinct_dst_ports",
+      "importance": 0.110234
+    },
+    {
+      "feature": "top_dst_port_is_web",
+      "importance": 0.097334
+    },
+    {
+      "feature": "top_dst_port_is_ssh",
+      "importance": 0.086788
+    },
+    {
+      "feature": "ports_per_ip_ratio",
+      "importance": 0.082111
+    },
+    {
+      "feature": "distinct_dst_ips",
+      "importance": 0.066989
+    },
+    {
+      "feature": "has_udp_protocol",
+      "importance": 0.061355
+    },
+    {
+      "feature": "bwd_to_fwd_ratio",
+      "importance": 0.056422
+    },
+    {
+      "feature": "top_dst_port_count",
+      "importance": 0.05006
+    },
+    {
+      "feature": "packets_per_flow",
+      "importance": 0.043488
+    },
+    {
+      "feature": "duration_mean_us",
+      "importance": 0.039956
+    },
+    {
+      "feature": "invalid_user_ratio",
+      "importance": 0.026355
+    },
+    {
+      "feature": "total_bwd_packets",
+      "importance": 0.023668
+    }
+  ],
+  "cv_metrics_per_dataset": {
+    "rules": {
+      "cicids2017": {
+        "n": 162,
+        "n_true_positive": 54,
+        "n_false_positive": 108,
+        "verdict_accuracy": 0.9444,
+        "tp_precision": 1.0,
+        "tp_recall": 0.8333,
+        "tp_f1": 0.9091,
+        "false_negative_rate": 0.1667,
+        "mitre_top1_accuracy_all": 0.9444,
+        "mitre_top1_accuracy_positives": 0.8333,
+        "needs_human_rate": 0.0185
+      },
+      "synthetic": {
+        "n": 41,
+        "n_true_positive": 21,
+        "n_false_positive": 20,
+        "verdict_accuracy": 1.0,
+        "tp_precision": 1.0,
+        "tp_recall": 1.0,
+        "tp_f1": 1.0,
+        "false_negative_rate": 0.0,
+        "mitre_top1_accuracy_all": 1.0,
+        "mitre_top1_accuracy_positives": 1.0,
+        "needs_human_rate": 0.0
+      },
+      "real_only": {
+        "n": 162,
+        "n_true_positive": 54,
+        "n_false_positive": 108,
+        "verdict_accuracy": 0.9444,
+        "tp_precision": 1.0,
+        "tp_recall": 0.8333,
+        "tp_f1": 0.9091,
+        "false_negative_rate": 0.1667,
+        "mitre_top1_accuracy_all": 0.9444,
+        "mitre_top1_accuracy_positives": 0.8333,
+        "needs_human_rate": 0.0185
+      }
+    },
+    "ml": {
+      "cicids2017": {
+        "n": 162,
+        "n_true_positive": 54,
+        "n_false_positive": 108,
+        "verdict_accuracy": 0.963,
+        "tp_precision": 0.9,
+        "tp_recall": 1.0,
+        "tp_f1": 0.9474,
+        "false_negative_rate": 0.0,
+        "mitre_top1_accuracy_all": 0.963,
+        "mitre_top1_accuracy_positives": 1.0,
+        "needs_human_rate": 0.0
+      },
+      "synthetic": {
+        "n": 41,
+        "n_true_positive": 21,
+        "n_false_positive": 20,
+        "verdict_accuracy": 1.0,
+        "tp_precision": 1.0,
+        "tp_recall": 1.0,
+        "tp_f1": 1.0,
+        "false_negative_rate": 0.0,
+        "mitre_top1_accuracy_all": 1.0,
+        "mitre_top1_accuracy_positives": 1.0,
+        "needs_human_rate": 0.0
+      },
+      "real_only": {
+        "n": 162,
+        "n_true_positive": 54,
+        "n_false_positive": 108,
+        "verdict_accuracy": 0.963,
+        "tp_precision": 0.9,
+        "tp_recall": 1.0,
+        "tp_f1": 0.9474,
+        "false_negative_rate": 0.0,
+        "mitre_top1_accuracy_all": 0.963,
+        "mitre_top1_accuracy_positives": 1.0,
+        "needs_human_rate": 0.0
+      }
+    }
+  }
+}

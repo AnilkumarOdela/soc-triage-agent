@@ -1,0 +1,14 @@
+{
+  "auth_min_failed": 4,
+  "auth_min_invalid_users": 2,
+  "auth_min_unique_users": 3,
+  "auth_high_failed_after_success": 8,
+  "netflow_portscan_min_ports": 35,
+  "netflow_portscan_min_ports_per_ip": 3.0,
+  "netflow_portscan_min_flows": 20,
+  "netflow_ssh_min_flows": 20,
+  "netflow_ssh_max_dst_ips": 3,
+  "netflow_ssh_max_dst_ports": 5,
+  "netflow_ssh_min_packets_per_flow": 8.0,
+  "confidence_threshold": 0.6
+}

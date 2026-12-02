@@ -84,8 +84,9 @@ class TriageReport(BaseModel):
         le=1.0,
         description="Agent's confidence in the verdict (0 = no confidence, 1 = certain).",
     )
-    mitre_technique: MitreTechnique = Field(
-        ..., description="Most relevant MITRE ATT&CK technique."
+    mitre_technique: MitreTechnique | None = Field(
+        default=None,
+        description="Most relevant MITRE ATT&CK technique, or None if benign / none applies.",
     )
     reasoning: str = Field(..., description="Free-text explanation of the triage decision.")
     evidence: list[dict[str, Any]] = Field(

@@ -59,3 +59,25 @@
   - Low-volume ramp-up CICIDS2017 `PortScan` windows (e.g., 5 flows on port 80) do not trigger port-scan query cues and fall back to generic flow descriptions.
 - **Open questions:**
   - None.
+
+## Phase 4: Baselines (Rules + Scikit-Learn)
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `pyproject.toml` (added `scikit-learn>=1.5`), `src/soc_agent/schemas.py` (made `TriageReport.mitre_technique` optional `MitreTechnique | None = None` for benign predictions), `src/soc_agent/config.py`, and `.env.example` (`BASELINES_DIR`, `CONFIDENCE_THRESHOLD`).
+  - Created `src/soc_agent/baselines/features.py`: explicit allowlist extractor (`extract_alert_features`, `alerts_to_dataframe`) using only numeric/boolean/port/protocol telemetry and excluding all identifiers, raw text, and label-leakage keys (`src_ip`, `dst_ip`, `host`, `user`, `raw`, `id`, `timestamp`, `source_dataset`, `flow_label_counts`, `attack_flow_ratio`, `source_file`, `scenario_tag`, `top_usernames`, `first_seen`, `last_seen`).
+  - Created `src/soc_agent/baselines/rules.py`: threshold-based `RulesBaseline`, JSON-serializable `RulesConfig`, and CV tuner `tune_rules_config` outputting `TriageReport` objects.
+  - Created `src/soc_agent/baselines/ml.py`: `MLBaseline` comparing `LogisticRegression` (`C in {0.1, 1.0, 10.0}`) and `RandomForestClassifier` (`max_depth in {4, 8, None}`) via 5-fold StratifiedKFold CV on `dev.jsonl`, selecting `LogisticRegression(C=1.0)` (macro-F1 `0.9608`, acc `0.9704` vs RF `0.9521`), and extracting normalized feature importances.
+  - Created `src/soc_agent/baselines/train.py` (`python -m soc_agent.baselines.train`) and `src/soc_agent/baselines/scorer.py` (`score_alerts`, `score_all_baselines`, `compute_per_dataset_metrics`), saving `models/baselines/{rules_config.json,ml_baseline.joblib,dev_cv_report.json}` and reporting metrics separately per `source_dataset`.
+  - Created `tests/test_baselines.py` and added benign `mitre_technique=None` test in `tests/test_schemas.py`.
+- **What was tested:**
+  - `pytest -v` passed all 74 unit tests (no network calls, no `test.jsonl` reads), covering anti-leakage invariance, rules verdicts/techniques, LR vs RF CV selection and joblib round-trip, `test.jsonl` training refusal, optional `loghub` auto-pickup, and reusable `score_alerts`.
+  - Ran `python -m soc_agent.baselines.train` on `data/labelled/dev.jsonl` (203 records: 162 `cicids2017`, 41 `synthetic`, 0 `loghub`):
+    - Rules CV: `cicids2017` acc=`0.9444`, F1=`0.9091`, FNR=`0.1667`, MITRE top-1=`0.9444`; `synthetic` acc=`1.0000`, F1=`1.0000`.
+    - ML CV (`LogisticRegression(C=1.0)`): `cicids2017` acc=`0.9630`, F1=`0.9474`, FNR=`0.0000`, MITRE top-1=`0.9630`; `synthetic` acc=`1.0000`, F1=`1.0000`.
+- **Known weaknesses:**
+  - `data/labelled/dev.jsonl` currently has 0 `loghub` records, so auth-log metrics are evaluated only on `synthetic` (`n=25` auth alerts) until LogHub windows are labelled and splits rebuilt.
+  - Rules baseline misses low-volume CICIDS2017 `PortScan` ramp-up windows (`FNR=0.1667` on `cicids2017`) that touch only 1-5 ports, while `LogisticRegression` flags a few benign web/SSH bursts (`tp_precision=0.9000`).
+  - `StandardScaler` + `OneHotEncoder` + linear weights can extrapolate unreliably if unseen sensor types (`suricata`, `zeek`) appear without retraining.
+- **Open questions:**
+  - None (student should label LogHub windows via `scripts/label_helper.py`, rebuild splits, and re-run `python -m soc_agent.baselines.train` before Phase 7 evaluation).

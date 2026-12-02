@@ -84,6 +84,15 @@ def test_report_empty_evidence_default() -> None:
     assert report.evidence == []
 
 
+def test_report_allows_none_mitre_technique_for_benign() -> None:
+    data = valid_report_data()
+    data["verdict"] = "false_positive"
+    data["severity"] = "low"
+    data["mitre_technique"] = None
+    report = TriageReport(**data)
+    assert report.mitre_technique is None
+
+
 def test_report_confidence_boundary_zero() -> None:
     data = valid_report_data()
     data["confidence"] = 0.0
