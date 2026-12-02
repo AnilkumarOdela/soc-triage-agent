@@ -7,13 +7,46 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 
+def _optional_env(name: str) -> str | None:
+    raw = os.getenv(name)
+    if raw is None:
+        return None
+    stripped = raw.strip()
+    return stripped or None
+
+
+def _int_env(name: str, default: int, *, minimum: int = 0) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(minimum, int(raw))
+    except ValueError:
+        return default
+
+
 class Settings(BaseModel):
     """Runtime settings for the SOC Alert-Triage Agent."""
+
+    llm_backend: Literal["gemini", "ollama"] = Field(default="gemini")
+    gemini_api_key: str | None = Field(default=None)
+    gemini_model: str = Field(default="gemini-2.5-flash")
+    gemini_model_alt: str | None = Field(default=None)
+    ollama_host: str = Field(default="http://localhost:11434")
+    ollama_model: str | None = Field(default=None)
+    llm_cache_dir: Path = Field(default=Path("./data/llm_cache"))
+    llm_rpm: int = Field(default=15, ge=0)
+    llm_max_retries: int = Field(default=3, ge=0)
+
+    abuseipdb_api_key: str | None = Field(default=None)
+    ip_blocklist_path: Path = Field(default=Path("./data/blocklist.txt"))
+    events_db_path: Path = Field(default=Path("./data/soc_events.sqlite3"))
 
     chroma_persist_dir: Path = Field(default=Path("./chroma_db"))
     chroma_collection: str = Field(default="mitre_attack")
@@ -34,11 +67,7 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
     Environment variables already set in the process take precedence over ``.env``.
     """
     load_dotenv(dotenv_path=env_file, override=False)
-    port_raw = os.getenv("API_PORT", "8000").strip()
-    try:
-        api_port = int(port_raw)
-    except ValueError:
-        api_port = 8000
+    api_port = _int_env("API_PORT", 8000, minimum=1)
 
     conf_raw = os.getenv("CONFIDENCE_THRESHOLD", "0.60").strip()
     try:
@@ -47,7 +76,24 @@ def get_settings(env_file: Path | str | None = None) -> Settings:
         confidence_threshold = 0.60
     confidence_threshold = min(1.0, max(0.0, confidence_threshold))
 
+    backend_raw = os.getenv("LLM_BACKEND", "gemini").strip().lower()
+    llm_backend: Literal["gemini", "ollama"] = (
+        "ollama" if backend_raw == "ollama" else "gemini"
+    )
+
     return Settings(
+        llm_backend=llm_backend,
+        gemini_api_key=_optional_env("GEMINI_API_KEY"),
+        gemini_model=_optional_env("GEMINI_MODEL") or "gemini-2.5-flash",
+        gemini_model_alt=_optional_env("GEMINI_MODEL_ALT"),
+        ollama_host=(_optional_env("OLLAMA_HOST") or "http://localhost:11434").rstrip("/"),
+        ollama_model=_optional_env("OLLAMA_MODEL"),
+        llm_cache_dir=Path(_optional_env("LLM_CACHE_DIR") or "./data/llm_cache"),
+        llm_rpm=_int_env("LLM_RPM", 15, minimum=0),
+        llm_max_retries=_int_env("LLM_MAX_RETRIES", 3, minimum=0),
+        abuseipdb_api_key=_optional_env("ABUSEIPDB_API_KEY"),
+        ip_blocklist_path=Path(_optional_env("IP_BLOCKLIST_PATH") or "./data/blocklist.txt"),
+        events_db_path=Path(_optional_env("EVENTS_DB_PATH") or "./data/soc_events.sqlite3"),
         chroma_persist_dir=Path(os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")),
         chroma_collection=os.getenv("CHROMA_COLLECTION", "mitre_attack").strip() or "mitre_attack",
         embedding_model=os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2").strip()

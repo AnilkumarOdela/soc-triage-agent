@@ -1,0 +1,5 @@
+# Static IP/CIDR blocklist used when ABUSEIPDB_API_KEY is not configured.
+# One IPv4/IPv6 address or CIDR block per line. Lines starting with # are ignored.
+# RFC 5737 TEST-NET documentation ranges used for offline demo/testing fixtures:
+198.51.100.0/24
+203.0.113.42

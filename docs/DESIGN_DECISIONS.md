@@ -87,3 +87,25 @@
 - **Decision:** Encode the ML target as `f"{verdict}|{mitre_technique_id or 'NONE'}"`, compare `LogisticRegression` (`C in {0.1, 1.0, 10.0}`) and `RandomForestClassifier` (`max_depth in {4, 8, None}`) via 5-fold `StratifiedKFold` CV macro-F1 on `data/labelled/dev.jsonl` only, and persist the winning pipeline (`LogisticRegression(C=1.0)`) via `joblib`.
 - **Alternatives:** Training two separate models (binary verdict + technique classifier) or picking a tree model unconditionally without comparing against a linear baseline.
 - **Why:** Joint classification produces calibrated probabilities for `(verdict, technique)` in one simple `scikit-learn` pipeline, and 5-fold CV on `dev.jsonl` keeps model selection disciplined and empirical while automatically adapting if new classes appear when LogHub labels are added.
+
+## Phase 5A: Tools and LLM Infrastructure
+
+### 17. Embedding system instructions into `contents` for Gemma models on Gemini API
+- **Decision:** In `LLMClient._call_gemini`, pass `system_instruction` via `GenerateContentConfig` for Gemini models, but fold `system` into `contents` whenever `"gemma"` appears in the resolved model name (including `GEMINI_MODEL_ALT`).
+- **Alternatives:** Always passing `system_instruction` to `GenerateContentConfig` regardless of model family, or dropping system instructions for Gemma.
+- **Why:** Google AI Studio Gemma endpoints reject developer/system instructions with HTTP 400; folding `system` into `contents` preserves the security prompt and output contract across both `GEMINI_MODEL` and `GEMINI_MODEL_ALT`.
+
+### 18. Calling Ollama via `httpx` `/api/chat` instead of adding the `ollama` Python package
+- **Decision:** Implement `LLMClient._call_ollama` with `httpx.Client` (already in `pyproject.toml`) posting to `{OLLAMA_HOST}/api/chat`, and require `OLLAMA_MODEL` to be non-empty before initializing or calling the `ollama` backend.
+- **Alternatives:** Installing and wrapping the `ollama` PyPI package.
+- **Why:** Avoids an extra runtime dependency in the local environment, makes HTTP timeout/5xx/429 testing deterministic via `httpx.MockTransport`, and cleanly enforces the conditional `OLLAMA_MODEL` guard.
+
+### 19. Mode-scoped disk cache for IP reputation and typed `"unavailable"` degradation
+- **Decision:** Key `ip_reputation` disk cache entries by `(mode, normalized_ip)` where `mode` is `"abuseipdb"` or `"static_blocklist"`, cache only `status="ok"` results, and return typed Pydantic results with `status="unavailable"` (never raising) on timeouts, HTTP errors, SQLite locks, or missing files.
+- **Alternatives:** Raising exceptions on tool failures or caching `"unavailable"` responses.
+- **Why:** Mode-scoped keys prevent stale static-blocklist results from hiding AbuseIPDB lookups once an API key is added, skipping cache on errors lets transient timeouts recover, and non-raising tools keep the Phase 5B LangGraph pipeline resilient.
+
+### 20. Recursive key-stripping + delimiter neutralization in `prompts.py`
+- **Decision:** Strip `FORBIDDEN_LEAKAGE_KEYS` (case-insensitively and recursively through `Alert.features`), unwrap `LabelledAlert` to `.alert`, strip control characters and `</DATA>`/`</RAW_LOG>`/`<<<`/`>>>` escape tags, truncate fields (`user<=64`, `host<=64`, `raw<=1000`, `top_usernames<=10`), and place all log-derived text (including `related_events`) inside `<DATA>...</DATA>`.
+- **Alternatives:** Serializing `Alert.model_dump()` directly or deleting only top-level `flow_label_counts`.
+- **Why:** Prevents both accidental label leakage (`flow_label_counts`, `attack_flow_ratio`, `source_file`, `scenario_tag`, gold labels) and prompt-injection tag breakout from attacker-controlled log strings.

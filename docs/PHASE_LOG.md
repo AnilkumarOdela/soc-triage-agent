@@ -81,3 +81,20 @@
   - `StandardScaler` + `OneHotEncoder` + linear weights can extrapolate unreliably if unseen sensor types (`suricata`, `zeek`) appear without retraining.
 - **Open questions:**
   - None (student should label LogHub windows via `scripts/label_helper.py`, rebuild splits, and re-run `python -m soc_agent.baselines.train` before Phase 7 evaluation).
+
+## Phase 5A: Tools and LLM Infrastructure
+
+- **Status:** Completed
+- **What was built:**
+  - Updated `pyproject.toml` (added `google-genai>=1.0`), `.gitignore` (added `data/llm_cache/`), `.env.example` (added `LLM_BACKEND`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_ALT`, `OLLAMA_HOST`, `OLLAMA_MODEL`, `LLM_CACHE_DIR`, `LLM_RPM`, `LLM_MAX_RETRIES`, `ABUSEIPDB_API_KEY`, `IP_BLOCKLIST_PATH`, `EVENTS_DB_PATH`), and `src/soc_agent/config.py` (`Settings` + `get_settings()`).
+  - Created `src/soc_agent/agent/llm.py`: `LLMClient` with `complete(system, user, model=None) -> LLMResponse` (`text`, `model`, `backend`, `latency_ms`, `input_tokens`, `output_tokens`, `total_tokens`, `cache_hit`), Gemini/Gemma SDK backend (`google-genai`, embedding system instructions into `contents` when targeting Gemma models), conditional Ollama HTTP `/api/chat` backend (only when `OLLAMA_MODEL` is set), `DiskLLMCache` keyed by SHA-256 of `(model, system, user)`, thread-safe sliding-window `RateLimiter` (`LLM_RPM`), exponential-backoff retries on 429/5xx/timeouts up to `LLM_MAX_RETRIES`, and `FakeLLM` for offline tests.
+  - Created `src/soc_agent/tools/` (`related_events.py`, `ip_reputation.py`, `attack_lookup.py`, `__init__.py`) and `data/blocklist.txt`: typed Pydantic tool outputs (`RelatedEventsResult`, `IPReputationResult`, `AttackLookupResult`), SQLite window queries, AbuseIPDB + static CIDR/IP blocklist with disk caching and graceful `"unavailable"` degradation on timeouts/errors, and cached local STIX technique lookup.
+  - Created `src/soc_agent/agent/prompts.py` and `src/soc_agent/agent/__init__.py`: system prompt declaring everything in `<DATA>` is untrusted log content, sanitized/truncated `<DATA>` and `<RAW_LOG>` delimiters (stripping control characters and delimiter-escape tags), and strict removal of `flow_label_counts`, `attack_flow_ratio`, `source_file`, `scenario_tag`, and all gold-label fields (`verdict`, `attack_class`, `mitre_technique_id`, `label_source`, `notes`, etc.).
+- **What was tested:**
+  - `python -m pytest -v` passed all 88 tests (74 prior + 14 new tests in `tests/test_llm.py`, `tests/test_tools.py`, `tests/test_prompts.py`), using mocked Gemini/Ollama/AbuseIPDB transports, fake clock/sleep for RPM and backoff, SQLite lock simulation, prompt-injection tests, and label-leakage checks (including `data/labelled/dev.jsonl`; `data/labelled/test.jsonl` was never read).
+- **Known weaknesses:**
+  - `LLMClient` live Gemini/Gemma and AbuseIPDB network paths were verified via SDK/HTTP mocks in this phase, not against live external APIs (reserved for Phase 5B/7 smoke runs with `.env` keys).
+  - `related_events` depends on an initialized SQLite `alerts` table, which currently starts empty until Phase 6 persists ingested alerts or a caller runs `upsert_alert_events`.
+  - Default `data/blocklist.txt` only ships RFC 5737 TEST-NET documentation entries as an offline fallback when `ABUSEIPDB_API_KEY` is unset.
+- **Open questions:**
+  - None.

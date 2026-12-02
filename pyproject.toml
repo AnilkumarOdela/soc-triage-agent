@@ -22,6 +22,7 @@ dependencies = [
     "sentence-transformers>=2.7",
     "requests>=2.31",
     "scikit-learn>=1.5",
+    "google-genai>=1.0",
 ]
 
 [project.optional-dependencies]

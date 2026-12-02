@@ -5,6 +5,7 @@ data/raw/*.log
 !data/raw/.gitkeep
 data/kb/*
 !data/kb/.gitkeep
+data/llm_cache/
 /alerts.jsonl
 /real_alerts.jsonl
 
